@@ -1,0 +1,17 @@
+TeamReturn 3.7.1 | 全队回传 · Chained Together 1.12.15 · Windows x64
+私密安装测试 / Private installation test
+
+[b]房主安装[/b]
+退出游戏后订阅。Steam 下载完成后，在游戏所在 Steam 库打开 steamapps\workshop\content\2567870\<ITEM_ID>。双击 Install.exe，确认游戏路径。保留旁边的 Win64 文件夹。仅房主安装，每次工坊更新后重新运行安装程序。
+F5 保存房主位置，F6–F10 回传全队到最近五个存点。F1 查看，F2 缩放。Esc → 游戏 → 传送，可点击全队回传。存点仅限本局，退出前请用游戏原生保存。全员同一点上方 10 厘米，可能互相挤开。平台消失后可能落空。
+卸载时先退出游戏，运行 Uninstall.exe，再取消订阅。卸载保留共用 UE4SS。安装时如有文件冲突请先检查其他 Mod。
+
+[b]Host installation[/b]
+Close the game and subscribe. Wait for Steam Downloads. Open steamapps\workshop\content\2567870\<ITEM_ID> in the Steam library containing Chained Together. Run Install.exe and confirm the path. Keep Win64 beside it. Only the host installs. Run again after Workshop updates.
+F5 marks the host's position. F6–F10 recall everyone to the last five marks, newest first. F1 shows the list, F2 resizes it. The Chinese menu is in the teleport tab. Marks are session-only. Use the game's save option before quitting. Players share one target 10 cm above the mark. Collisions or a missing platform can cause falls.
+To remove, close the game, run Uninstall.exe, then unsubscribe. Shared UE4SS files remain.
+
+Unofficial mod · 非官方模组
+Thanks to xiaoxiao921 (UnchainedTogether) for inspiration, the UE4SS team for UE4SS 4.0.0, and Anegar Games / Lab42 for Chained Together.
+https://github.com/tuaa-zho/chained-together-save
+https://gitee.com/tuaa/chained-together-save
