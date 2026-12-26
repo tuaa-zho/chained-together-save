@@ -1,4 +1,4 @@
--- TeamReturn 3.6.1 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.7.0 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
@@ -152,7 +152,8 @@ local function checkHUD()
  ExecuteInGameThreadWithDelay(1800,checkHUD)
 end
 ExecuteInGameThreadWithDelay(1800,checkHUD)
--- Store each contact in the rigid frame of its own collision component.
+-- Track one host anchor. Lift spawn markers only, so platform tracking never holds players in the air.
+local LIFT=10
 local function V(x,y,z) return {X=x,Y=y,Z=z} end
 local function sub(a,b) return V(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
 local function dot(a,b) return a.X*b.X+a.Y*b.Y+a.Z*b.Z end
@@ -172,36 +173,42 @@ local function floorAt(ctx,v)
     for _,m in ipairs(ctx.players) do if valid(m.pawn) then ignore[#ignore+1]=m.pawn end end
     local hit={}
     local ok=H.GetKismetSystemLibrary():LineTraceSingle(ctx.world,V(v.X,v.Y,v.Z+12),V(v.X,v.Y,v.Z-65),0,false,ignore,0,hit,true,{},{},0)
-    if not ok or hit.ImpactNormal.Z<0.76 then return end
+    if not ok then return end
     local c=hit.Component:get()
     if not valid(c) then return end
     local n=c:GetFullName()
     if n:find("BP_Chain") or n:find("Character_") then return end
-    return c,hit.ImpactPoint,hit.Item
+    return c,hit.ImpactPoint
 end
-local function landing(ctx,old)
-    local c=old.base
-    if not valid(c) or c:GetFullName()~=old.path then return end
-    local foot=worldContact(c,old.contact)
-    local v=V(foot.X,foot.Y,foot.Z+old.clearance)
-    local check,q,item=floorAt(ctx,v)
-    if not check or check:GetAddress()~=c:GetAddress() or item~=old.item or distance(q,foot)>6 then return end
-    v.Z=q.Z+old.clearance
-    return v
+local function landing(anchor)
+    local c=anchor.base
+    if valid(c) and c:GetFullName()==anchor.path then
+        local foot=worldContact(c,anchor.contact)
+        return V(foot.X,foot.Y,foot.Z+anchor.clearance)
+    end
+    return anchor.world
 end
 local function save(ctx)
-    local snap={pos={},n=ctx.n}
-    for _,member in ipairs(ctx.players) do
-        local p=member.pawn
-        local v=p:K2_GetActorLocation()
-        local c,q,item=floorAt(ctx,v)
-        if not c or v.Z-q.Z>40 or v.Z-q.Z<12 or p.IsTeleporting or math.abs(p:GetVelocity().Z)>150 then
-            log("Unstable ground, save refused")
-            return show("未保存  请全员站稳")
+    local pc=H.GetGameplayStatics():GetPlayerController(ctx.world,0)
+    if not valid(pc) or not valid(pc.Pawn) then return show("等待房主就绪") end
+    local v=pc.Pawn:K2_GetActorLocation()
+    local anchor={world=V(v.X,v.Y,v.Z)}
+    -- The trace is optional. A missing platform leaves a usable world-space mark.
+    local ok,err=pcall(function()
+        local c,q=floorAt(ctx,v)
+        if c then
+            anchor.contact=localContact(c,q)
+            anchor.clearance=v.Z-q.Z
+            anchor.path=c:GetFullName()
+            anchor.base=c
         end
-        local yaw=p:K2_GetActorRotation().Yaw
+    end)
+    if not ok then log("Static host mark: "..tostring(err)) end
+    local snap={anchor=anchor,angles={},host=pc:GetFullName()}
+    for _,member in ipairs(ctx.players) do
+        local yaw=member.pawn:K2_GetActorRotation().Yaw
         local look=member.ctrl:GetControlRotation()
-        snap.pos[member.id]={yaw=yaw,viewYaw=look.Yaw,pitch=look.Pitch,X=v.X,Y=v.Y,Z=v.Z,base=c,path=c:GetFullName(),contact=localContact(c,q),clearance=v.Z-q.Z,item=item}
+        snap.angles[member.id]={yaw=yaw,viewYaw=look.Yaw,pitch=look.Pitch}
     end
     pcall(hud)
     snap.meters=valid(height) and height:GetText():ToString() or "?"
@@ -226,25 +233,13 @@ local guide
 local function restore(ctx,slot)
     local snap=history[slot]
     if not snap then return show("该位置暂无存档") end
-    if ctx.n~=snap.n then return show("队伍变化  请重新存档") end
-    local dest={}
-    for i,m in ipairs(ctx.players) do
-        local old=snap.pos[m.id]
-        if not old then return show("队伍变化  请重新存档") end
-        dest[i]=landing(ctx,old)
-        if not dest[i] then return show("平台不稳  请稍后再试") end
-        for j=1,i-1 do
-            local d=distance(dest[i],dest[j])
-            local was=distance(old,snap.pos[ctx.players[j].id])
-            if d<51 or math.abs(d-was)>65 then return show("落点不安全  已取消") end
-        end
-    end
+    local a=landing(snap.anchor)
+    local function facing(m) return snap.angles[m.id] or snap.angles[snap.host] end
     local gs=ctx.gs
     local class=markerClass(gs)
     if not valid(class) then return log("Native rescue class unavailable") end
-    local a=dest[1]
     local expected={}
-    for i,m in ipairs(ctx.players) do expected[m.id]=dest[i] end
+    for i,m in ipairs(ctx.players) do expected[m.id]=a end
     local count=#gs.PassedRescuePoints
     -- Spawn outside the group. Disable overlap before moving near the players.
     local point=ctx.world:SpawnActor(class,{X=a.X,Y=a.Y,Z=a.Z+8000},{Pitch=0,Yaw=0,Roll=0})
@@ -262,21 +257,21 @@ local function restore(ctx,slot)
         point:K2_SetActorLocation({X=a.X,Y=a.Y,Z=a.Z+160},false,{},true)
         for i,key in ipairs(names) do
             local s=point[key]
-            local v=dest[i] or a
+            local v=a
             s:SetMobility(2)
-            s:K2_SetWorldLocation({X=v.X,Y=v.Y,Z=v.Z+2},false,{},true)
+            s:K2_SetWorldLocation({X=v.X,Y=v.Y,Z=v.Z+LIFT},false,{},true)
             local member=ctx.players[i]
             if member then
-                pcall(function() s:K2_SetWorldRotation({Pitch=0,Yaw=snap.pos[member.id].yaw,Roll=0},false,{},true) end)
+                pcall(function() s:K2_SetWorldRotation({Pitch=0,Yaw=facing(member).yaw,Roll=0},false,{},true) end)
             end
             local r=s:K2_GetComponentLocation()
-            assert(math.abs(r.X-v.X)+math.abs(r.Y-v.Y)+math.abs(r.Z-v.Z-2)<1,"Landing point unavailable")
+            assert(math.abs(r.X-v.X)+math.abs(r.Y-v.Y)+math.abs(r.Z-v.Z-LIFT)<1,"Landing point unavailable")
         end
         -- Same function as GS_Game.RescueEvent after its fade. It respawns pawns
         -- and reconnects the team, so never retain a pawn across the call.
         for i,m in ipairs(ctx.players) do
             local v=m.pawn:K2_GetActorLocation()
-            log(("Before %d z=%.1f vz=%.1f target=%.1f,%.1f,%.1f"):format(i,v.Z,m.pawn:GetVelocity().Z,dest[i].X,dest[i].Y,dest[i].Z))
+            log(("Before %d z=%.1f vz=%.1f target=%.1f,%.1f,%.1f"):format(i,v.Z,m.pawn:GetVelocity().Z,a.X,a.Y,a.Z+LIFT))
         end
         gs:Rescue(point,false,nil,false,nil)
         local function face(delay)
@@ -288,7 +283,7 @@ local function restore(ctx,slot)
                     if not valid(p) or p.IsTeleporting or pc:GetFullName()~=m.id then return end
                     local addr=p:GetAddress()
                     if m.faced==addr or (addr==m.before and delay<500) then return end
-                    local old=snap.pos[m.id]
+                    local old=facing(m)
                     local look={Pitch=old.pitch,Yaw=old.viewYaw,Roll=0}
                     p:K2_SetActorRotation({Pitch=0,Yaw=old.yaw,Roll=0},true)
                     pc:SetControlRotation(look)
@@ -310,17 +305,17 @@ local function restore(ctx,slot)
         local function follow()
             if guide~=token or not valid(ctx.world) or not valid(gs) or g:GetTimeSeconds(ctx.world)-start>8 then return end
             for i,m in ipairs(ctx.players) do
-                local old=snap.pos[m.id]
+                local old=snap.anchor
                 if valid(old.base) then
                     local foot=worldContact(old.base,old.contact)
                     local to=V(foot.X,foot.Y,foot.Z+old.clearance)
-                    if distance(to,dest[i])>0.3 then
+                    if distance(to,a)>0.3 then
                         local now=g:GetTimeSeconds(ctx.world)
                         local dt=now-(m.lastTime or start)
                         local delta=sub(to,expected[m.id])
                         m.lastTime=now
                         expected[m.id]=to
-                        if busy==token and valid(point) then point[names[i]]:K2_SetWorldLocation(V(to.X,to.Y,to.Z+2),false,{},true) end
+                        if busy==token and valid(point) then point[names[i]]:K2_SetWorldLocation(V(to.X,to.Y,to.Z+LIFT),false,{},true) end
                         local pc=m.ctrl
                         local p=valid(pc) and pc.Pawn
                         if valid(p) then
@@ -408,7 +403,7 @@ local function bind(key,slot,ctrl)
     local function press()
         ExecuteInGameThread(function()
             local ok,err=pcall(action,slot)
-            if not ok then log(tostring(err)) show("操作失败  请重新站稳") end
+            if not ok then log(tostring(err)) show("操作失败  请重试") end
         end)
     end
     if ctrl then RegisterKeyBind(key,{ModifierKey.CONTROL},press) else RegisterKeyBind(key,press) end
@@ -652,7 +647,7 @@ bind(Key.F1,-3)
 bind(Key.F2,-2)
 bind(Key.F5,0)
 for i,k in ipairs({Key.F6,Key.F7,Key.F8,Key.F9,Key.F10}) do bind(k,i,false) end
-log("3.6.1 ready: F5 save, F6..F10 newest to oldest")
+log("3.7.0 ready: F5 save, F6..F10 newest to oldest")
 
 
 

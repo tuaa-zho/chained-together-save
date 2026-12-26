@@ -38,6 +38,58 @@ StaticFindObject=StaticConstructObject
 local h=StaticConstructObject()
 function FindAllOf() return {h} end
 `
+let hostTest=`-- Host is third, far from the others. No ground and high vertical speed must not veto saving.
+local ctx={players={},n=4,world=StaticConstructObject(),gs=StaticConstructObject()}
+for i=1,4 do
+ local pc,p=StaticConstructObject(),StaticConstructObject()
+ pc.Pawn=p
+ function pc:GetFullName() return "pc"..i end
+ function pc:GetControlRotation() return {Yaw=i,Pitch=2} end
+ function p:K2_GetActorLocation() return V(i*100,i*10,i*1000) end
+ function p:K2_GetActorRotation() return {Yaw=i*10} end
+ function p:GetVelocity() return V(0,0,-700) end
+ ctx.players[i]={pawn=p,ctrl=pc,id=pc:GetFullName()}
+end
+function h:GetText() return {ToString=function() return "30m" end} end
+local host=ctx.players[3].ctrl
+H.GetGameplayStatics=function() return {
+ GetPlayerController=function(_,world,index) assert(world==ctx.world and index==0) return host end,
+ GetTimeSeconds=function() return 0 end} end
+H.GetKismetSystemLibrary=function() return {LineTraceSingle=function() return false end} end
+function M:K2_SetWorldLocation(v) self.xyz=v end
+function M:K2_GetComponentLocation() return self.xyz end
+function M:K2_SetActorLocation(v) self.xyz=v end
+function M:K2_DestroyActor() end
+function ctx.world:SpawnActor()
+ local point=StaticConstructObject()
+ point.DefaultSceneRoot=StaticConstructObject()
+ for _,name in ipairs(names) do point[name]=StaticConstructObject() end
+ return point
+end
+ctx.gs.PassedRescuePoints={}
+local calls=0
+function ctx.gs:Rescue(point)
+ for _,name in ipairs(names) do
+  local v=point[name].xyz
+  assert(v.X==300 and v.Y==30 and v.Z==3010)
+ end
+ calls=calls+1
+end
+save(ctx)
+assert(#history==1 and history[1].angles.pc2.yaw==20)
+restore(ctx,1)
+assert(calls==1)
+local base=StaticConstructObject()
+base.xyz=V(100,0,50)
+function base:GetForwardVector() return V(0,1,0) end
+function base:GetRightVector() return V(-1,0,0) end
+function base:GetUpVector() return V(0,0,1) end
+local anchor={world=V(0,0,0),base=base,path=base:GetFullName(),contact=V(10,20,0),clearance=25}
+local moved=landing(anchor)
+assert(moved.X==80 and moved.Y==10 and moved.Z==75)
+function base:IsValid() return false end
+assert(landing(anchor)==anchor.world)
+print("Host slot 3 / four identical lifted markers / rotating base / missing base OK")`
 let tests=`
 local saves,recalls=0,0
 session="mock"
@@ -87,4 +139,4 @@ syncPage() syncPage()
 assert(recalls==1 and not selected and not menuActive)
 print("select / cancel / inactive tab / recall once OK")
 `
-if(lauxlib.luaL_dostring(L,to_luastring(stub+s+tests)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))
+for(const suite of [hostTest,tests]) if(lauxlib.luaL_dostring(L,to_luastring(stub+s+suite)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))
