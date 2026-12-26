@@ -47,12 +47,21 @@ class Setup {
             if(File.Exists(f)) File.Replace(temp,f,null); else File.Move(temp,f);
         } finally { if(File.Exists(temp)) File.Delete(temp); }
     }
+    static byte[] Payload() {
+        string file = Path.Combine(source, Script);
+        var folder = new DirectoryInfo(here);
+        if (!Regex.IsMatch(folder.FullName.TrimEnd('\\'), @"(?i)\\steamapps\\workshop\\content\\2567870\\[0-9]+$"))
+            return File.ReadAllBytes(file);
+        if (file.Contains("]==]")) throw new Exception("Unsupported Steam path");
+        return Encoding.UTF8.GetBytes(File.ReadAllText(Path.Combine(here,"Loader.txt")).Replace("<LUA_PATH>",file));
+    }
     static void Apply(bool remove) {
         string cfg=At(Config), lua=At(Script);
         string old=File.Exists(cfg)?File.ReadAllText(cfg):"";
         Regex entry=new Regex(@"(?im)^[ \t]*TeamReturn[ \t]*:[ \t]*[01][ \t]*(?:;[^\r\n]*)?(?=\r?$)");
+        byte[] payload=Payload();
         if(remove) {
-            if(File.Exists(lua) && Hash(lua)!=Hash(Path.Combine(source,Script)))
+            if(File.Exists(lua) && !File.ReadAllBytes(lua).SequenceEqual(payload) && Hash(lua)!=Hash(Path.Combine(source,Script)))
                 throw new Exception("脚本已修改，已保留 / Modified script preserved");
             if(entry.IsMatch(old)) Write(cfg,Encoding.UTF8.GetBytes(entry.Replace(old,"TeamReturn : 0")));
             if(File.Exists(lua)) File.Delete(lua);
@@ -66,14 +75,13 @@ class Setup {
             if(rel==Config || rel==Script || File.Exists(At(rel))) continue;
             Write(At(rel),File.ReadAllBytes(path));
         }
-        string packaged=Path.Combine(source,Script);
-        if(File.Exists(lua) && Hash(lua)!=Hash(packaged))
+        if(File.Exists(lua) && !File.ReadAllBytes(lua).SequenceEqual(payload))
             File.Copy(lua,lua+"."+Guid.NewGuid().ToString("N")+".bak");
-        Write(lua,File.ReadAllBytes(packaged));
+        Write(lua,payload);
         string next=!File.Exists(cfg)?File.ReadAllText(Path.Combine(source,Config)):
             entry.IsMatch(old)?entry.Replace(old,"TeamReturn : 1"):old.TrimEnd('\r','\n')+"\r\nTeamReturn : 1\r\n";
         if(next!=old) Write(cfg,Encoding.UTF8.GetBytes(next));
-        if(Hash(lua)!=Hash(packaged) || !File.ReadAllText(cfg).Contains("TeamReturn : 1"))
+        if(!File.ReadAllBytes(lua).SequenceEqual(payload) || !File.ReadAllText(cfg).Contains("TeamReturn : 1"))
             throw new Exception("安装校验失败 / Verification failed");
     }
     [STAThread] static int Main(string[] args) {

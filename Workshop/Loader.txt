@@ -1,0 +1,8 @@
+-- TeamReturn Workshop loader v1
+local entry = [==[<LUA_PATH>]==]
+local run,err=loadfile(entry)
+if not run then
+    print("[TeamReturn] Workshop script unavailable: "..tostring(err).."\n")
+    return
+end
+run()

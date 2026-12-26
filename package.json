@@ -3,7 +3,7 @@
   "version": "3.7.1",
   "private": true,
   "scripts": {
-    "test": "node tests/menu.cjs"
+    "test": "node tests/menu.cjs && node tests/workshop.cjs"
   },
   "devDependencies": {
     "fengari": "0.1.5"

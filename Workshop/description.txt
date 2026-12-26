@@ -1,17 +1,34 @@
-TeamReturn 3.7.1 | 全队回传 · Chained Together 1.12.15 · Windows x64
-私密安装测试 / Private installation test
+[h1]随时随地存档，一键带全队回来[/h1]
+在 2600 米的旋转木板上好不容易站稳，却被队友一起拽下去了？房主在起跳前按 [b]F5[/b]，掉落途中按 [b]F6[/b]，就能带全队回到刚才的位置。无需等到官方检查点，也不用等所有人落地。
 
-[b]房主安装[/b]
-退出游戏后订阅。Steam 下载完成后，在游戏所在 Steam 库打开 steamapps\workshop\content\2567870\<ITEM_ID>。双击 Install.exe，确认游戏路径。保留旁边的 Win64 文件夹。仅房主安装，每次工坊更新后重新运行安装程序。
-F5 保存房主位置，F6–F10 回传全队到最近五个存点。F1 查看，F2 缩放。Esc → 游戏 → 传送，可点击全队回传。存点仅限本局，退出前请用游戏原生保存。全员同一点上方 10 厘米，可能互相挤开。平台消失后可能落空。
-卸载时先退出游戏，运行 Uninstall.exe，再取消订阅。卸载保留共用 UE4SS。安装时如有文件冲突请先检查其他 Mod。
+[b]想从哪一步重试，由你决定[/b]
+[list]
+[*]F5 随时记录房主的位置。队友不必集合，空中也能存点，建议选有落脚处的位置。
+[*]F6 回到最新存点，F7、F8、F9、F10 依次选择更早的四个。第六次存点会替换最早的一条。
+[*]比如在 1500 米和 1600 米各存一次，按 F6 回 1600 米，按 F7 回 1500 米。按保存时间排序，往下走也能存。
+[*]F1 查看高度和按键，F2 调整大小。也可打开 Esc → 游戏 → 传送，在「全队回传」里点击有米数的一行。
+[*]尝试跟随移动和旋转平台，恢复各自朝向。全员目标在房主存点上方 10 厘米，可能互相挤开。空中存点或平台消失时可能继续下落。
+[/list]
+[b]仅限本局。[/b]退出前请用游戏原生保存。单人或 2–4 人合作，仅房主安装。
 
-[b]Host installation[/b]
-Close the game and subscribe. Wait for Steam Downloads. Open steamapps\workshop\content\2567870\<ITEM_ID> in the Steam library containing Chained Together. Run Install.exe and confirm the path. Keep Win64 beside it. Only the host installs. Run again after Workshop updates.
-F5 marks the host's position. F6–F10 recall everyone to the last five marks, newest first. F1 shows the list, F2 resizes it. The Chinese menu is in the teleport tab. Marks are session-only. Use the game's save option before quitting. Players share one target 10 cm above the mark. Collisions or a missing platform can cause falls.
-To remove, close the game, run Uninstall.exe, then unsubscribe. Shared UE4SS files remain.
+[h1]首次安装 / 从旧版升级[/h1]
+退出游戏，订阅并等 Steam 下载完成。在游戏所在 Steam 库打开 steamapps\workshop\content\2567870\<ITEM_ID>，双击 Install.exe 确认路径。首次或旧版迁移只需操作一次，保留 Win64 文件夹。
+以后脚本更新或重新订阅，下载完成后重启游戏即可。取消订阅后等 Steam 清理文件，再启动游戏即停用。共用 UE4SS 和加载入口会保留。要移除加载入口，请先退出游戏并运行 Uninstall.exe，再取消订阅。
 
-Unofficial mod · 非官方模组
-Thanks to xiaoxiao921 (UnchainedTogether) for inspiration, the UE4SS team for UE4SS 4.0.0, and Anegar Games / Lab42 for Chained Together.
+[h1]Save anywhere. Bring everyone back mid-fall.[/h1]
+Mark the host's position with [b]F5[/b] before a tricky jump. If someone slips, press [b]F6[/b] while falling to recall the entire team. No official checkpoint required. Teammates can be scattered or airborne.
+[list]
+[*]F6–F10 select the last five marks, newest first. Save at 1,500 m and then 1,600 m. F6 returns to 1,600 m, F7 to 1,500 m. A sixth mark replaces the oldest.
+[*]F1 shows heights and keys. F2 resizes the list. You can also click a height in the Chinese Team Return panel under the teleport settings.
+[*]The mod attempts to follow moving platforms and restore individual facing. Everyone targets one spot 10 cm above the mark. Players may push each other apart. Midair marks and missing platforms can lead to another fall.
+[/list]
+Marks last only for this session. Use the game's save option before quitting. Solo or 2–4 players. Only the host installs.
+
+[b]First install or migration from an older version[/b]
+Close the game and subscribe. When Steam finishes downloading, open steamapps\workshop\content\2567870\<ITEM_ID> in the game's Steam library. Run Install.exe once and confirm the path. Keep Win64 beside it.
+For script updates or resubscription, restart after Steam finishes downloading. To disable, unsubscribe and let Steam remove the files before restarting. Shared UE4SS and the loader stay installed. To remove the loader, close the game and run Uninstall.exe before unsubscribing.
+
+TeamReturn 3.7.1 · Windows x64 · Chained Together 1.12.15 · Unofficial / 非官方
+Thanks to xiaoxiao921 (UnchainedTogether), the UE4SS team (4.0.0), Anegar Games and Lab42.
 https://github.com/tuaa-zho/chained-together-save
 https://gitee.com/tuaa/chained-together-save
