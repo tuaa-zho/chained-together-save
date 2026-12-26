@@ -1,0 +1,11 @@
+{
+  "name": "teamreturn",
+  "version": "3.6.1",
+  "private": true,
+  "scripts": {
+    "test": "node tests/menu.cjs"
+  },
+  "devDependencies": {
+    "fengari": "0.1.5"
+  }
+}

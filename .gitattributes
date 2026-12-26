@@ -1,0 +1,7 @@
+* text=auto eol=lf
+Win64/** -text
+*.dll binary
+/tests export-ignore
+/package*.json export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
