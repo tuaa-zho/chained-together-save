@@ -4,7 +4,7 @@
 
 Press **F5** to mark the host's position and **F6** to bring everyone back during a fall. The host can also pick one of the last five checkpoints by height from the game's teleport menu. Only the host needs to install the mod. It supports solo play and groups of 2–4.
 
-**v3.7.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
+**v3.7.1** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
 
 [Download ZIP from GitHub](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [Download ZIP from Gitee](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -34,7 +34,7 @@ ChainedTogether\Binaries\Win64\
 
 ## Controls
 
-**Mouse** — Press Esc and open the game settings tab with the teleport options. The mod's interface uses Chinese labels. Find **全队回传** (Team Return) on the right. Click **保存当前位置** (Save current position). Click a row with a height to close settings and recall the team. If the menu stays open, close it manually to complete the recall. Empty rows have no destination.
+**Mouse** — Press Esc and open the game settings tab with the teleport options. The mod's interface uses Chinese labels. Find **全队回传** (Team Return) on the right. Click **保存当前位置** (Save current position). Click a row with a height to close settings and recall the team. If the menu stays open, close it manually to complete the recall. Empty rows are dimmed and inactive. Hover and press effects use the native teleport button style when available, with a translucent highlight as a fallback.
 
 **Keyboard** — During gameplay, recall keys act immediately. In the teleport menu, a recall key selects a checkpoint for when you close settings.
 
@@ -58,7 +58,7 @@ TeamReturn uses the game's rescue system and attempts to restore each player's s
 | Message or symptom | What to do |
 | --- | --- |
 | 仅房主可用 (host only) | Ask the lobby host to install and operate the mod |
-| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.7.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
+| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.7.1 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
 
 ## Source and credits
 

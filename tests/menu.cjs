@@ -114,16 +114,29 @@ local function press(i)
  btn.hover=true btn.down=true scanButtons() scanButtons()
  btn.down=false scanButtons() btn.hover=false
 end
+assert(rows[1].btn.vis==1)
+rows[0].btn.hover=true scanButtons() assert(rows[0].color==hover)
+rows[0].btn.hover=false scanButtons() assert(rows[0].color==idle)
 press(0) assert(saves==1 and rows[1].txt.text:find("3m"))
 press(0) assert(saves==1)
 timers[210]()
-rows[0].btn.hover=true keys.LEFT_MOUSE_BUTTON() timers[65]() rows[0].btn.hover=false
+rows[0].btn.hover=true keys.LEFT_MOUSE_BUTTON() timers[40]() rows[0].btn.hover=false
 assert(saves==2)
 timers[210]()
-rows[0].bg.geom=true keys.LEFT_MOUSE_BUTTON() timers[65]() rows[0].bg.geom=false
+rows[0].bg.geom=true keys.LEFT_MOUSE_BUTTON() timers[40]() rows[0].bg.geom=false
 assert(saves==3)
 timers[210]()
-print("click paths, duplicate and save OK")
+for j=1,40 do
+ local i=j%2
+ rows[i].btn.hover=true rows[1-i].btn.hover=false
+ scanButtons()
+ assert(rows[i].color==hover and rows[1-i].color==idle)
+end
+rows[0].btn.hover=true keys.LEFT_MOUSE_BUTTON()
+rows[0].btn.hover=false rows[1].btn.hover=true timers[40]()
+assert(not selected and saves==3)
+rows[1].btn.hover=false
+print("40 hover transitions / drag across rows / click paths OK")
 press(1) assert(selected.slot==1 and recalls==0)
 timers[210]() press(1) assert(not selected and recalls==0)
 timers[210]() press(1) a.tab=StaticConstructObject() a.tab.id=2 syncPage()
@@ -138,5 +151,16 @@ H.GetPlayerController=function() return nil end
 syncPage() syncPage()
 assert(recalls==1 and not selected and not menuActive)
 print("select / cancel / inactive tab / recall once OK")
+local native=StaticConstructObject()
+native.WidgetStyle={Hovered="original"}
+native.BackgroundColor={R=1,G=1,B=1,A=1}
+native.parent=a
+function FindAllOf(name) if name=="Button" then return {native} end return {h} end
+function M:SetStyle(style) self.style=style end
+a.hidden=false
+mount(a,StaticConstructObject()) syncPage()
+assert(rows[0].native and rows[0].btn.style==native.WidgetStyle)
+assert(rows[1].color==clear and rows[2].btn.vis==1)
+print("Native style applied, empty rows disabled OK")
 `
 for(const suite of [hostTest,tests]) if(lauxlib.luaL_dostring(L,to_luastring(stub+s+suite)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))

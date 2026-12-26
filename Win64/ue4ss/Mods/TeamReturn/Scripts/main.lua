@@ -1,4 +1,4 @@
--- TeamReturn 3.7.0 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.7.1 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
@@ -409,11 +409,36 @@ local function bind(key,slot,ctrl)
     if ctrl then RegisterKeyBind(key,{ModifierKey.CONTROL},press) else RegisterKeyBind(key,press) end
 end
 local down,locked,menuActive=nil,false,false
+-- Resolve the game's own teleport button once, before adding any mod controls.
+local function teleportButton(group)
+ local id=group:GetAddress()
+ for _,button in ipairs(FindAllOf("Button") or {}) do
+  if valid(button) and button.WidgetStyle then
+   local p=button:GetParent()
+   for depth=1,12 do
+    if not valid(p) then break end
+    if p:GetAddress()==id then return button end
+    local parent=p:GetParent()
+    if not valid(parent) then
+     local tree=p:GetOuter()
+     parent=valid(tree) and tree:GetOuter()
+     if not valid(parent) or not parent:GetFullName():find("W_SettingsMain_C_",1,true) then break end
+    end
+    p=parent
+   end
+  end
+ end
+end
+local idle={R=0,G=0,B=0,A=.68}
+local hover={R=1,G=1,B=1,A=.22}
+local pressed={R=1,G=1,B=1,A=.38}
+local clear={R=0,G=0,B=0,A=0}
+local footerText
 local function mount(a,c)
  local tree=c:GetOuter()
  for j=c:GetChildrenCount()-1,0,-1 do
   local o=c:GetChildAt(j)
-  if o:GetClass():GetFName():ToString()=="CanvasPanel" and (o:GetChildrenCount()==23 or o:GetChildrenCount()==30) and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
+  if o:GetClass():GetFName():ToString()=="CanvasPanel" and (o:GetChildrenCount()==26 or o:GetChildrenCount()==23 or o:GetChildrenCount()==30) and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
  end
  local function make(cl) return StaticConstructObject(cl,tree,FName("None")) end
  local root=make(c:GetClass())
@@ -436,23 +461,34 @@ local function mount(a,c)
  end
  title=label(0,0,"全队回传",1)
  rows={}
+ footerText=nil
+ local found,source=pcall(teleportButton,a:GetParent())
+ if not found then source=nil end
  for i=0,5 do
   local y=85+i*67
   local b=put(make(StaticFindObject("/Script/UMG.Border")),32,y,480,57)
-  b:SetBrushColor({R=0,G=0,B=0,A=.69})
-  b:SetVisibility(0)
-  local key="F"..(5+i)
-  label(54,y+10,key,.59)
-  local t=label(158,y+10,"",.59)
-  local r={bg=b,txt=t}
-  -- Transparent native button captures a press even in UI-only input mode.
+  b:SetBrushColor(idle)
+  local r={bg=b}
   local ok,btn=pcall(function()
    local o=put(make(StaticFindObject("/Script/UMG.Button")),32,y,480,57)
-   o:SetBackgroundColor({R=0,G=0,B=0,A=0})
+   o:SetBackgroundColor(clear)
    o:SetVisibility(0)
    return o
   end)
-  if ok then r.btn=btn else log(tostring(btn)) end
+  if ok then
+   r.btn=btn
+   if source then
+    r.native=pcall(function()
+     local color=source.BackgroundColor
+     if color and color.A==0 then error("Invisible style") end
+     btn:SetStyle(source.WidgetStyle)
+     btn:SetBackgroundColor(color or {R=1,G=1,B=1,A=1})
+    end)
+   end
+  else b:SetVisibility(0) end
+  -- Hit-test-invisible labels stay above the native button in all states.
+  r.key=label(54,y+10,"F"..(5+i),.59)
+  r.txt=label(158,y+10,"",.59)
   rows[i]=r
  end
  feedback=label(32,497,"",.5)
@@ -465,18 +501,35 @@ local function mount(a,c)
  page,ref=root,a
  down=nil
  root:SetVisibility(1)
- log("Mounted TeamReturn in "..a:GetFullName())
+ log("Mounted TeamReturn ("..(rows[0].native and "native" or "fallback")..") in "..a:GetFullName())
+end
+local function shade(r,hot,held)
+ local color=idle
+ if r.enabled then
+  if r.chosen or (held and not r.native) then color=pressed
+  elseif r.native then color=clear
+  elseif hot then color=hover end
+ end
+ if r.color~=color then r.bg:SetBrushColor(color) r.color=color end
 end
 local function paint()
  for i=0,5 do
   local r=rows[i]
   local s=history[i]
-  local hot=(valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() or (selected and selected.slot==i)
+  local enabled=i==0 or s~=nil
+  if enabled~=r.enabled then
+   r.enabled=enabled
+   if valid(r.btn) then r.btn:SetVisibility(enabled and 0 or 1) end
+   r.key:SetRenderOpacity(enabled and 1 or .45)
+   r.txt:SetRenderOpacity(enabled and 1 or .45)
+  end
+  r.chosen=selected and selected.slot==i
   local str=i==0 and "保存当前位置" or s and (s.meters.."     "..(i==1 and "最新" or "#"..s.number)) or "—"
-  r.txt:SetText(FText(str))
-  r.bg:SetBrushColor({R=hot and .46 or 0,G=hot and .035 or 0,B=0,A=.78})
+  if str~=r.text then r.txt:SetText(FText(str)) r.text=str end
+  shade(r,r.hot,down==i)
  end
- feedback:SetText(FText(selected and ((selected.auto and "正在回传  F" or "关闭设置回传  F")..(selected.slot+5)) or notice or "本局存档    "..#history.." / 5"))
+ local msg=selected and ((selected.auto and "正在回传  F" or "关闭设置回传  F")..(selected.slot+5)) or notice or "本局存档    "..#history.." / 5"
+ if msg~=footerText then feedback:SetText(FText(msg)) footerText=msg end
 end
 
 choose=function(i)
@@ -523,7 +576,7 @@ local function closeForReturn(pending,original)
  log("Settings dismissed for recall")
 end
 local function activate(i,source)
- if locked or not inMenu() then return end
+ if locked or not inMenu() or not rows[i].enabled then return end
  locked=true
  ExecuteInGameThreadWithDelay(210,function() locked=false end)
  log(("Menu clicked %d via %s"):format(i,source))
@@ -547,11 +600,19 @@ local function isPressed(r)
 end
 local function scanButtons()
  if not menuActive or not inMenu() then down=nil return end
+ local held
  for i=0,5 do
-  if isPressed(rows[i]) then
-   if down==nil then down=i end
-   return
+  local r=rows[i]
+  if r.enabled then
+   local hit=valid(r.btn) and r.btn or r.bg
+   r.hot=hit:IsHovered()
+   if (r.hot or down==i) and isPressed(r) then held=i end
+   shade(r,r.hot,held==i)
   end
+ end
+ if held~=nil then
+  if down==nil then down=held end
+  return
  end
  if down~=nil then
   local i=down
@@ -607,7 +668,7 @@ end
 local function readButtons()
  local ok,e=pcall(scanButtons)
  if not ok then log(tostring(e)) end
- ExecuteInGameThreadWithDelay(menuActive and ok and 12 or 150,readButtons)
+ ExecuteInGameThreadWithDelay(menuActive and ok and 8 or 80,readButtons)
 end
 ExecuteInGameThreadWithDelay(500,poll)
 ExecuteInGameThreadWithDelay(500,readButtons)
@@ -616,14 +677,19 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
  ExecuteInGameThread(function()
   if not menuActive or locked then return end
   local original=page
-  ExecuteInGameThreadWithDelay(65,function()
+  local startRow
+  for i=0,5 do
+   local r=rows[i]
+   if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then startRow=i break end
+  end
+  ExecuteInGameThreadWithDelay(40,function()
    local ok,e=pcall(function()
     if original~=page or not menuActive or not inMenu() or locked or down~=nil then return end
     for i=0,5 do
      local r=rows[i]
      if isPressed(r) then down=i return end
      if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then
-      activate(i,"mouse")
+      if startRow==i then activate(i,"mouse") end
       return
      end
     end
@@ -634,7 +700,7 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
     local pos=lib:GetMousePositionOnPlatform()
     for i=0,5 do
      if slate:IsUnderLocation(rows[i].bg:GetCachedGeometry(),pos) then
-      activate(i,"geometry")
+      if startRow==nil or startRow==i then activate(i,"geometry") end
       return
      end
     end
@@ -647,7 +713,7 @@ bind(Key.F1,-3)
 bind(Key.F2,-2)
 bind(Key.F5,0)
 for i,k in ipairs({Key.F6,Key.F7,Key.F8,Key.F9,Key.F10}) do bind(k,i,false) end
-log("3.7.0 ready: F5 save, F6..F10 newest to oldest")
+log("3.7.1 ready: F5 save, F6..F10 newest to oldest")
 
 
 
