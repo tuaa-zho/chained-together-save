@@ -12,6 +12,18 @@ Press **F5** to mark the host's position and **F6** to bring everyone back durin
 
 ## Host installation
 
+### Steam Workshop
+
+[TeamReturn | 随时存档 · 全队传送 | Save & Teleport](https://steamcommunity.com/sharedfiles/filedetails/?id=3863526457)
+
+1. Close the game, subscribe and wait for Steam to finish downloading. Only the host needs to install.
+2. Open `steamapps\workshop\content\2567870\3863526457` in the Steam library containing the game. For first-time setup or migration from the ZIP, run `Install.exe` once and confirm the game path. Keep the `Win64` folder beside it.
+3. Restart after Steam finishes downloading script updates. To disable, unsubscribe and restart after Steam removes the files. To remove the loader, close the game and run `Uninstall.exe` before unsubscribing. Shared UE4SS files remain.
+
+### Manual ZIP installation
+
+The steps below apply only to the standalone ZIP. Keep the installer-generated loader intact when using the Workshop version.
+
 1. Close the game. Download either ZIP above, extract it and open the included `Win64` folder.
 2. In Steam, right-click **Chained Together** → **Manage** → **Browse local files**. Open `ChainedTogether\Binaries\Win64` and look for `ChainedTogether-Win64-Shipping.exe`.
 3. **For a fresh install**, copy both `dwmapi.dll` and the `ue4ss` folder **inside** the extracted `Win64` into the folder containing the executable. Back up any existing files with the same names and follow the merge instructions below.

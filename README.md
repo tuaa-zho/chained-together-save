@@ -12,6 +12,18 @@
 
 ## 房主安装
 
+### Steam 创意工坊
+
+[TeamReturn | 随时存档 · 全队传送 | Save & Teleport](https://steamcommunity.com/sharedfiles/filedetails/?id=3863526457)
+
+1. 退出游戏，订阅并等待 Steam 下载完成。仅房主需要安装。
+2. 打开游戏所在 Steam 库的 `steamapps\workshop\content\2567870\3863526457`。首次安装或从手动版切换时，运行一次 `Install.exe` 并确认游戏路径。保留旁边的 `Win64` 文件夹。
+3. 脚本更新后，等 Steam 下载完成再重启游戏。取消订阅后，等 Steam 移除文件，重启即可停用。要移除加载脚本，请先退出游戏并运行 `Uninstall.exe`，再取消订阅。共用的 UE4SS 会保留。
+
+### 手动安装 ZIP
+
+以下步骤仅适用于手动版。使用工坊版时请保留安装器生成的加载脚本。
+
 1. 退出游戏，下载并解压上方任意一个 ZIP。打开其中的 `Win64` 文件夹。
 2. 在 Steam 库中右键《Chained Together》→ 管理 → 浏览本地文件，再进入 `ChainedTogether\Binaries\Win64`。确认能看到 `ChainedTogether-Win64-Shipping.exe`。
 3. **首次安装**时，把压缩包内 `Win64` **里面的** `dwmapi.dll` 和 `ue4ss` 文件夹复制到这个目录。若已有同名文件，先备份，并按下方说明合并。
