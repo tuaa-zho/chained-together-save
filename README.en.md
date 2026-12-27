@@ -4,7 +4,7 @@
 
 Press **F5** to mark the host's position and **F6** to bring everyone back during a fall. The host can also pick one of the last five checkpoints by height from the game's teleport menu. Only the host needs to install the mod. It supports solo play and groups of 2–4.
 
-**v3.7.1** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
+**v3.8.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
 
 [Download ZIP from GitHub](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [Download ZIP from Gitee](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -44,6 +44,24 @@ ChainedTogether\Binaries\Win64\
 - **Updating TeamReturn?** Close the game, replace only [main.lua](Win64/ue4ss/Mods/TeamReturn/Scripts/main.lua) and restart.
 - **Disabling or removing it?** Close the game and change `TeamReturn : 1` to `TeamReturn : 0`. You can then remove the `TeamReturn` folder. Keep shared UE4SS files if other mods use them.
 
+## Custom key bindings
+
+Close the game and run **Keybinds.exe** beside Install.exe in the Workshop folder. Choose keys, click Save and restart. NUM means numpad (enable Num Lock). OFF disables a shortcut without disabling mouse controls. Click Reset then Save to restore defaults.
+
+The editor rejects duplicates and excludes WASD, Space, Esc, F11 and F12. A key already registered by another UE4SS mod is skipped and shown as “—”. Other games, overlays and custom controls can still conflict. Try unused numpad keys first. Workshop updates preserve `%LOCALAPPDATA%\TeamReturn-Keys.ini`. Manual users can create this text file with one setting per line. Omitted entries use defaults.
+
+~~~ini
+Save=F5
+Return1=F6
+Return2=F7
+Return3=F8
+Return4=F9
+Return5=F10
+List=F1
+Size=F2
+Cursor=F3
+~~~
+
 ## Controls
 
 **Mouse** — Press Esc and open the game settings tab with the teleport options. The mod's interface uses Chinese labels. Find **全队回传** (Team Return) on the right. Click **保存当前位置** (Save current position). Click a row with a height to close settings and recall the team. If the menu stays open, close it manually to complete the recall. Empty rows are dimmed and inactive. Hover and press effects use the native teleport button style when available, with a translucent highlight as a fallback.
@@ -70,7 +88,7 @@ TeamReturn uses the game's rescue system and attempts to restore each player's s
 | Message or symptom | What to do |
 | --- | --- |
 | 仅房主可用 (host only) | Ask the lobby host to install and operate the mod |
-| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.7.1 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
+| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.8.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
 
 ## Source and credits
 

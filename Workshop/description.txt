@@ -1,34 +1,159 @@
-[h1]随时随地存档，一键带全队回来[/h1]
-在 2600 米的旋转木板上好不容易站稳，却被队友一起拽下去了？房主在起跳前按 [b]F5[/b]，掉落途中按 [b]F6[/b]，就能带全队回到刚才的位置。无需等到官方检查点，也不用等所有人落地。
+[h1]随时随地存档，一键全队传送[/h1]
 
-[b]想从哪一步重试，由你决定[/b]
+[b]解决 2549 米之后没有存档点的问题！[/b]
+
+无需等待官方检查点，随时保存当前位置，即使正在掉落也可以立即传送回来。仅房主需要安装，其他玩家无需安装。
+
+[h1]功能介绍[/h1]
+
 [list]
-[*]F5 随时记录房主的位置。队友不必集合，空中也能存点，建议选有落脚处的位置。
-[*]F6 回到最新存点，F7、F8、F9、F10 依次选择更早的四个。第六次存点会替换最早的一条。
-[*]比如在 1500 米和 1600 米各存一次，按 F6 回 1600 米，按 F7 回 1500 米。按保存时间排序，往下走也能存。
-[*]F1 查看高度和按键，F2 调整大小。也可打开 Esc → 游戏 → 传送，在「全队回传」里点击有米数的一行。
-[*]尝试跟随移动和旋转平台，恢复各自朝向。全员目标在房主存点上方 10 厘米，可能互相挤开。空中存点或平台消失时可能继续下落。
+[*]随时随地保存当前位置，不受官方检查点限制。
+[*]一键全队传送，支持掉落过程中回传。
+[*]保留最近五个存档点，自由选择传送位置。
+[*]支持移动平台、旋转木板跟随。
+[*]尝试恢复存档时的角色朝向和视角。
+[*]显示存档高度及对应快捷键。
+[*]集成游戏设置菜单，支持鼠标点击操作。
+[*]支持单人及 2–4 人联机。
 [/list]
-[b]仅限本局。[/b]退出前请用游戏原生保存。单人或 2–4 人合作，仅房主安装。
 
-[h1]首次安装 / 从旧版升级[/h1]
-退出游戏，订阅并等 Steam 下载完成。在游戏所在 Steam 库打开 steamapps\workshop\content\2567870\<ITEM_ID>，双击 Install.exe 确认路径。首次或旧版迁移只需操作一次，保留 Win64 文件夹。
-以后脚本更新或重新订阅，下载完成后重启游戏即可。取消订阅后等 Steam 清理文件，再启动游戏即停用。共用 UE4SS 和加载入口会保留。要移除加载入口，请先退出游戏并运行 Uninstall.exe，再取消订阅。
+[h1]自定义快捷键 · v3.8.0[/h1]
+退出游戏，打开下方安装目录中的 [b]Keybinds.exe[/b]，选择按键并保存，再启动游戏。NUM 表示数字小键盘，OFF 可关闭单项快捷键。重复键无法保存。已安装工坊加载器的玩家无需重新安装。
 
-[h1]Save anywhere. Bring everyone back mid-fall.[/h1]
-Mark the host's position with [b]F5[/b] before a tricky jump. If someone slips, press [b]F6[/b] while falling to recall the entire team. No official checkpoint required. Teammates can be scattered or airborne.
+[b]默认按键[/b]
+
 [list]
-[*]F6–F10 select the last five marks, newest first. Save at 1,500 m and then 1,600 m. F6 returns to 1,600 m, F7 to 1,500 m. A sixth mark replaces the oldest.
-[*]F1 shows heights and keys. F2 resizes the list. You can also click a height in the Chinese Team Return panel under the teleport settings.
-[*]The mod attempts to follow moving platforms and restore individual facing. Everyone targets one spot 10 cm above the mark. Players may push each other apart. Midair marks and missing platforms can lead to another fall.
+[*][b]F1[/b] — 展开 / 收起存档列表
+[*][b]F2[/b] — 调整界面大小
+[*][b]F3[/b] — 显示 / 隐藏鼠标
+[*][b]F5[/b] — 保存当前位置
+[*][b]F6[/b] — 返回最新存档点
+[*][b]F7–F10[/b] — 返回更早的四个存档点
 [/list]
-Marks last only for this session. Use the game's save option before quitting. Solo or 2–4 players. Only the host installs.
 
-[b]First install or migration from an older version[/b]
-Close the game and subscribe. When Steam finishes downloading, open steamapps\workshop\content\2567870\<ITEM_ID> in the game's Steam library. Run Install.exe once and confirm the path. Keep Win64 beside it.
-For script updates or resubscription, restart after Steam finishes downloading. To disable, unsubscribe and let Steam remove the files before restarting. Shared UE4SS and the loader stay installed. To remove the loader, close the game and run Uninstall.exe before unsubscribing.
+也可以按 Esc → 游戏 → 传送 → 全队回传，直接使用鼠标操作。
 
-TeamReturn 3.7.1 · Windows x64 · Chained Together 1.12.15 · Unofficial / 非官方
-Thanks to xiaoxiao921 (UnchainedTogether), the UE4SS team (4.0.0), Anegar Games and Lab42.
-https://github.com/tuaa-zho/chained-together-save
-https://gitee.com/tuaa/chained-together-save
+[h1]安装方法[/h1]
+
+[h2]注意：仅订阅不会自动安装！仅房主需要安装！[/h2]
+
+[olist]
+[*]退出游戏，点击订阅，等待下载完成。
+[*]Steam 游戏库右键《链在一起》→ 管理 → 浏览本地文件。
+[*]向上返回两级目录，进入 steamapps 文件夹。
+[*]打开以下目录：
+[/olist]
+
+[code]
+workshop\content\2567870\<ITEM_ID>
+[/code]
+
+[h1]双击 Install.exe 安装即可！[/h1]
+
+确认游戏路径，提示安装成功后重新启动游戏。
+
+首次安装或旧版迁移只需操作一次，后续脚本更新自动下载，重启游戏生效。请勿删除 Win64 文件夹。
+
+[h1]卸载方法[/h1]
+
+退出游戏，打开上述创意工坊目录。
+
+[h1]双击 Uninstall.exe 卸载，再取消订阅！[/h1]
+
+仅取消订阅可以停用 Mod，卸载程序可移除加载入口，共用 UE4SS 将保留。
+
+[h1]注意事项[/h1]
+
+[list]
+[*]存档仅限当前游戏会话，退出前请使用游戏原生保存功能。
+[*]建议在平台中央存档，避免角色碰撞或平台移动导致掉落。
+[*]适配游戏版本 1.12.15，Windows x64。
+[*]如果这个 MOD 对你有帮助，欢迎点个赞 👍 并收藏 ⭐，你的支持是我持续更新的最大动力！
+[/list]
+
+[hr][/hr]
+
+[h1]Save Anywhere & Teleport Your Entire Team[/h1]
+
+Create checkpoints anywhere without relying on official checkpoints. Instantly teleport your entire team back, even while falling.
+
+[b]Only the host needs to install this mod.[/b]
+
+[h1]Features[/h1]
+
+[list]
+[*]Save your position anywhere, anytime.
+[*]Instant team teleportation, even while falling.
+[*]Choose from five recent checkpoints.
+[*]Moving and rotating platform tracking.
+[*]Character and camera orientation restoration.
+[*]Checkpoint height display.
+[*]Integrated settings menu with mouse controls.
+[*]Supports solo and 2–4 player multiplayer.
+[/list]
+
+[h1]Custom key bindings · v3.8.0[/h1]
+Close the game, run [b]Keybinds.exe[/b] next to Install.exe, choose keys, save and restart the game. NUM means numpad. OFF disables a shortcut. Duplicate keys cannot be saved. Existing Workshop loader users do not need to reinstall.
+
+[b]Default controls[/b]
+
+[list]
+[*][b]F1[/b] — Show / Hide checkpoint list
+[*][b]F2[/b] — Adjust interface size
+[*][b]F3[/b] — Toggle mouse cursor
+[*][b]F5[/b] — Save current position
+[*][b]F6[/b] — Return to the latest checkpoint
+[*][b]F7–F10[/b] — Return to older checkpoints
+[/list]
+
+[h1]Installation[/h1]
+
+[h2]Subscribing alone will NOT install the mod! Host only![/h2]
+
+[olist]
+[*]Close the game, subscribe and wait for the download.
+[*]Right-click Chained Together → Manage → Browse local files.
+[*]Go up two folders to steamapps.
+[*]Open the following directory:
+[/olist]
+
+[code]
+workshop\content\2567870\<ITEM_ID>
+[/code]
+
+[h1]Double-click Install.exe to install![/h1]
+
+Confirm the game directory and restart the game.
+
+Only required once for first-time installation or migration. Future script updates are downloaded automatically. Keep the Win64 folder intact.
+
+[h1]Uninstallation[/h1]
+
+Close the game and open the Workshop directory above.
+
+[h1]Double-click Uninstall.exe, then unsubscribe![/h1]
+
+Unsubscribing alone disables the mod. The uninstaller removes the loader while preserving shared UE4SS files.
+
+[h1]Important Notes[/h1]
+
+[list]
+[*]Checkpoints are session-only. Use the game's native save before quitting.
+[*]Save near the center of platforms to reduce collision and falling risks.
+[*]Compatible with Chained Together 1.12.15, Windows x64.
+[*]If you find this mod helpful, please consider giving it a thumbs up 👍 and adding it to your favorites ⭐. Your support keeps me motivated to improve and update it!
+[/list]
+
+[hr][/hr]
+
+[h1]致谢 / Credits[/h1]
+
+[list]
+[*]xiaoxiao921 — UnchainedTogether
+[*]UE4SS Team — Modding Framework
+[*]Anegar Games & Lab42 — Game Developers
+[/list]
+
+[h1]开源地址 / Source Code[/h1]
+
+[url=https://github.com/tuaa-zho/chained-together-save]GitHub[/url] | [url=https://gitee.com/tuaa/chained-together-save]Gitee[/url]

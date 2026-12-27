@@ -3,6 +3,9 @@ const L=lauxlib.luaL_newstate();lualib.luaL_openlibs(L)
 let s=require('fs').readFileSync(require('node:path').join(__dirname, '../Win64/ue4ss/Mods/TeamReturn/Scripts/main.lua'),'utf8')
 let stub=`
 local keys,timers={},{}
+os.getenv=function() return "test" end
+io.open=function() return nil end
+function IsKeyBindRegistered(key) return key=="Q" end
 Key=setmetatable({},{__index=function(_,k)return k end})
 function RegisterKeyBind(k,f) keys[k]=f end
 function ExecuteInGameThread(f) f() end
@@ -164,3 +167,23 @@ assert(rows[1].color==clear and rows[2].btn.vis==1)
 print("Native style applied, empty rows disabled OK")
 `
 for(const suite of [hostTest,tests]) if(lauxlib.luaL_dostring(L,to_luastring(stub+s+suite)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))
+
+function custom(config,assertions) {
+ const env = 'local data=[['+config+']]\nio.open=function() return {read=function()return data end,close=function()end} end\n'
+ if(lauxlib.luaL_dostring(L,to_luastring(stub+env+s+assertions)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))
+}
+custom("Save=NUM5\nReturn1=k\nReturn2=2\nReturn3=OFF\nReturn4=Q\nList=F4\nCursor=OFF",`
+assert(not keys.F5 and not keys.F6 and not keys.F7 and not keys.F8 and not keys.F9 and not keys.F3 and not keys.Q)
+assert(keys.NUM_FIVE and keys.K and keys.TWO and keys.F4 and keys.F10 and keys.LEFT_MOUSE_BUTTON)
+local pressed={}
+action=function(slot) table.insert(pressed,slot) end
+keys.NUM_FIVE() keys.K() keys.TWO() keys.F4()
+assert(table.concat(pressed,",")=="0,1,2,-3")
+draw()
+mount(StaticConstructObject(),StaticConstructObject())
+assert(rows[0].key.text=="NUM5" and rows[1].key.text=="K" and rows[3].key.text=="—")
+assert(rows[4].key.text=="—")
+`)
+for(const data of ["Save=F6","Save=W","Save=F12","Save=BAD"]) custom(data,"assert(keys.F5 and keys.F6)")
+custom("Save=F6\nReturn1=F5","assert(labels[0]=='F6' and labels[1]=='F5')")
+console.log("Custom dispatch, labels, reserved keys, duplicates, swapped keys, OFF and occupied keys OK")

@@ -1,9 +1,49 @@
--- TeamReturn 3.7.1 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.8.0 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
 local names={"Sphere","Sphere1","Sphere2","Sphere3"}
 local function log(s) print("[TeamReturn] "..s.."\n") end
+-- Per-user settings live outside both the game and the Workshop download.
+local bindings={
+    {"Save",0,"F5"},{"Return1",1,"F6"},{"Return2",2,"F7"},
+    {"Return3",3,"F8"},{"Return4",4,"F9"},{"Return5",5,"F10"},
+    {"List",-3,"F1"},{"Size",-2,"F2"},{"Cursor",-4,"F3"}
+}
+local labels={}
+local function keyCode(name)
+    local numbers={"ZERO","ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE"}
+    local digit=name:match("^NUM(%d)$") or name:match("^(%d)$")
+    if digit then return Key[(#name==1 and "" or "NUM_")..numbers[tonumber(digit)+1]] end
+    if name:match("^F[1-9]$") or name=="F10" or name:match("^[BCEFGHIJKLMNOPQRTUVXYZ]$") then
+        return Key[name]
+    end
+end
+local function loadKeys()
+    local path=os.getenv("LOCALAPPDATA")
+    if not path then return {} end
+    local file=io.open(path.."\\TeamReturn-Keys.ini","r")
+    if not file then return {} end
+    local data=file:read(4096) or ""
+    file:close()
+    local prefs={}
+    for line in data:gmatch("[^\r\n]+") do
+        local id,key=line:match("^%s*(%w+)%s*=%s*(%w+)%s*$")
+        if id then prefs[id]=key:upper() end
+    end
+    local used={}
+    for _,b in ipairs(bindings) do
+        local key=prefs[b[1]] or b[3]
+        if key~="OFF" then
+            if not keyCode(key) or used[key] then
+                log("Invalid or duplicate key "..key..", using defaults")
+                return {}
+            end
+            used[key]=true
+        end
+    end
+    return prefs
+end
 local function valid(x) return x and x:IsValid() end
 local function context()
     local w=H.GetWorld()
@@ -83,10 +123,10 @@ local function hud()
    for i=1,5 do
     local y=42+(i-1)*32
     rect(9,y,268,29,0,0,0)
-    label(18,y+4,"F"..(5+i),.52)
+    label(18,y+4,labels[i],#labels[i]>3 and .40 or .52)
     items[i]=label(91,y+4,"--",.52)
    end
-   label(14,211,"F5  保存当前位置",.50)
+   label(14,211,labels[0].."  保存当前位置",.50)
    items.toast=rect(0,252,286,40,0,0,0)
    items.msg=label(14,260,"",.53)
    items.bs=slots[items.toast]
@@ -399,14 +439,14 @@ local function action(slot)
     if busy then return show("正在回传") end
     if slot==0 then save(ctx) else restore(ctx,slot) end
 end
-local function bind(key,slot,ctrl)
+local function bind(key,slot)
     local function press()
         ExecuteInGameThread(function()
             local ok,err=pcall(action,slot)
             if not ok then log(tostring(err)) show("操作失败  请重试") end
         end)
     end
-    if ctrl then RegisterKeyBind(key,{ModifierKey.CONTROL},press) else RegisterKeyBind(key,press) end
+    RegisterKeyBind(key,press)
 end
 local down,locked,menuActive=nil,false,false
 -- Resolve the game's own teleport button once, before adding any mod controls.
@@ -487,7 +527,7 @@ local function mount(a,c)
    end
   else b:SetVisibility(0) end
   -- Hit-test-invisible labels stay above the native button in all states.
-  r.key=label(54,y+10,"F"..(5+i),.59)
+  r.key=label(54,y+10,labels[i],#labels[i]>3 and .49 or .59)
   r.txt=label(158,y+10,"",.59)
   rows[i]=r
  end
@@ -528,7 +568,7 @@ local function paint()
   if str~=r.text then r.txt:SetText(FText(str)) r.text=str end
   shade(r,r.hot,down==i)
  end
- local msg=selected and ((selected.auto and "正在回传  F" or "关闭设置回传  F")..(selected.slot+5)) or notice or "本局存档    "..#history.." / 5"
+ local msg=selected and ((selected.auto and "正在回传  " or "关闭设置回传  ")..labels[selected.slot]) or notice or "本局存档    "..#history.." / 5"
  if msg~=footerText then feedback:SetText(FText(msg)) footerText=msg end
 end
 
@@ -672,7 +712,6 @@ local function readButtons()
 end
 ExecuteInGameThreadWithDelay(500,poll)
 ExecuteInGameThreadWithDelay(500,readButtons)
-bind(Key.F3,-4)
 RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
  ExecuteInGameThread(function()
   if not menuActive or locked then return end
@@ -709,13 +748,21 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
   end)
  end)
 end)
-bind(Key.F1,-3)
-bind(Key.F2,-2)
-bind(Key.F5,0)
-for i,k in ipairs({Key.F6,Key.F7,Key.F8,Key.F9,Key.F10}) do bind(k,i,false) end
-log("3.7.1 ready: F5 save, F6..F10 newest to oldest")
-
-
-
-
-
+local loaded,prefs=pcall(loadKeys)
+if not loaded then log("Key settings unavailable: "..tostring(prefs)) prefs={} end
+for _,b in ipairs(bindings) do
+    local name,slot=b[1],b[2]
+    local key=prefs[name] or b[3]
+    labels[slot]="—"
+    if key~="OFF" then
+        local code=keyCode(key)
+        local ok,taken=pcall(IsKeyBindRegistered,code,{})
+        if ok and taken then
+            log(name.." skipped: "..key.." already registered")
+        else
+            bind(code,slot)
+            labels[slot]=key
+        end
+    end
+end
+log("3.8.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")

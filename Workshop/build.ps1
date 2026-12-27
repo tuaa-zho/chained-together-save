@@ -8,4 +8,6 @@ Copy-Item "$PSScriptRoot\Loader.txt" $dest
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:"$dest\Install.exe" "$PSScriptRoot\Setup.cs"
 if ($LASTEXITCODE) { throw "Compilation failed" }
 Copy-Item "$dest\Install.exe" "$dest\Uninstall.exe"
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:"$dest\Keybinds.exe" "$PSScriptRoot\Keybinds.cs"
+if ($LASTEXITCODE) { throw "Keybinds compilation failed" }
 Write-Output $dest
