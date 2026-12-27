@@ -111,7 +111,7 @@ mount(a,StaticConstructObject())
 assert(not keys.F4 and rows[6].enabled)
 for i=0,5 do assert(rows[i] and keys["F"..(5+i)]) end
 syncPage()
-assert(menuActive and page.vis==4 and #page.children==29)
+assert(menuActive and page.vis==4 and #page.children==32)
 local function press(i)
  local btn=rows[i].btn
  btn.hover=true btn.down=true scanButtons() scanButtons()
@@ -217,4 +217,61 @@ click(0) a.tab=StaticConstructObject() a.tab.id=2 syncPage()
 assert(not editing and not capture)
 keys.J() keys.F5() assert(#calls==3 and calls[3]==0)
 print("Live menu: duplicate, save, HUD labels, second page, disable, old key inactive, reset and tab exit OK")
+`)
+custom("Return2=K",`
+local a=StaticConstructObject()
+H.GetPlayerController=function() return nil end
+session="delete-test"
+context=function() return {session=session} end
+local function mark(n) return {number=n,meters=n.."m"} end
+local newest,removed,oldest=mark(3),mark(2),mark(1)
+history={newest,removed,oldest}
+local targets={}
+local originalRestore=restore
+restore=function(ctx,slot)
+ if history[slot] then table.insert(targets,history[slot]) else originalRestore(ctx,slot) end
+end
+save=function() error("Save triggered in delete mode") end
+mount(a,StaticConstructObject()) syncPage()
+local function click(i)
+ local b=rows[i].btn
+ b.hover=true b.down=true scanButtons()
+ b.down=false scanButtons() b.hover=false
+ if timers[210] then timers[210]() end
+end
+-- A pending recall must not run after deletion, even if the delayed close fires.
+click(2) assert(selected.snap==removed)
+local staleClose=timers[35]
+click(7) assert(deleting and not selected and not rows[0].enabled)
+click(2) assert(removal.snap==removed and rows[0].enabled)
+keys.K() keys.F5() assert(not selected and #history==3)
+click(2) assert(not removal)
+click(2) click(7) assert(not deleting and not removal and #history==3)
+click(7) click(2)
+guide={snap=removed}
+click(0)
+assert(not guide and #history==2 and history[1]==newest and history[2]==oldest)
+assert(not rows[3].enabled and not rows[0].enabled)
+staleClose() assert(not a.hidden and not selected and #targets==0)
+click(7) assert(rows[2].txt.text:find("1m") and rows[2].key.text=="K")
+click(3) assert(not selected)
+a.hidden=true syncPage() assert(#targets==0)
+keys.K() assert(targets[1]==oldest)
+keys.F8() assert(#targets==1 and notice=="该位置暂无存档")
+a.hidden=false mount(a,StaticConstructObject()) syncPage()
+click(7) click(1) click(0) assert(#history==1 and history[1]==oldest)
+click(1) click(0) assert(#history==0 and not rows[1].enabled)
+click(7) keys.F6() assert(not selected)
+a.hidden=true syncPage() keys.F6() assert(#targets==1)
+-- Stale rows, changed session, inactive tab and in-flight rescue.
+a.hidden=false history={newest} mount(a,StaticConstructObject()) syncPage()
+click(7) click(1) history[1]=oldest click(0) assert(history[1]==oldest)
+click(1) session="new-session" click(0) assert(history[1]==oldest)
+busy={} click(1) assert(not removal)
+busy=false click(1) assert(removal)
+a.tab=StaticConstructObject() a.tab.id=9 syncPage()
+assert(not deleting and not removal and #history==1)
+a.tab=nil syncPage() click(7) click(6) assert(editing and not deleting)
+click(7) assert(deleting and not editing)
+print("Delete: cancel, stale recall, custom keys, compaction, empty slots, busy/session guards and mode transitions OK")
 `)

@@ -4,7 +4,7 @@
 
 Press **F5** to mark the host's position and **F6** to bring everyone back during a fall. The host can also pick one of the last five checkpoints by height from the game's teleport menu. Only the host needs to install the mod. It supports solo play and groups of 2–4.
 
-**v3.9.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
+**v3.10.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
 
 [Download ZIP from GitHub](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [Download ZIP from Gitee](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -43,6 +43,10 @@ ChainedTogether\Binaries\Win64\
 - **Already using UE4SS 4.0.0?** Copy just the [TeamReturn folder](Win64/ue4ss/Mods/TeamReturn) into `ue4ss\Mods\`. Add or enable one line reading `TeamReturn : 1` in your existing `mods.txt`. Keep your other entries. The bundled [mods.txt](Win64/ue4ss/Mods/mods.txt) disables the other built-in mods.
 - **Updating TeamReturn?** Close the game, replace only [main.lua](Win64/ue4ss/Mods/TeamReturn/Scripts/main.lua) and restart.
 - **Disabling or removing it?** Close the game and change `TeamReturn : 1` to `TeamReturn : 0`. You can then remove the `TeamReturn` folder. Keep shared UE4SS files if other mods use them.
+
+## Delete a checkpoint
+
+As host, go to Esc → Game → Teleport → 全队回传. Click 删除 (Delete), select a checkpoint and click 确认删除 (Confirm) at the top. Click 返回 (Back) to leave or cancel before confirming. Shortcuts pause during deletion. The remaining marks move up in order and empty rows cannot teleport. If you delete the newest mark, F6 now recalls the previous one by default. Only this session’s mod checkpoints are affected. Native game saves stay intact.
 
 ## Custom key bindings
 
@@ -90,7 +94,7 @@ TeamReturn uses the game's rescue system and attempts to restore each player's s
 | Message or symptom | What to do |
 | --- | --- |
 | 仅房主可用 (host only) | Ask the lobby host to install and operate the mod |
-| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.9.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
+| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.10.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
 
 ## Source and credits
 

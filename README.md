@@ -4,7 +4,7 @@
 
 房主按 **F5** 记录房主当前位置，掉落时按 **F6** 回到最近一次存点。也可以打开游戏的「传送」页，按高度从最近五个存点里选一个。仅房主需要安装，支持单人和 2–4 人房间。
 
-**v3.9.0** · Windows x64 · 目标游戏版本 **1.12.15** · 内含 UE4SS **4.0.0**
+**v3.10.0** · Windows x64 · 目标游戏版本 **1.12.15** · 内含 UE4SS **4.0.0**
 
 [下载 ZIP（GitHub）](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [下载 ZIP（Gitee）](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -43,6 +43,10 @@ ChainedTogether\Binaries\Win64\
 - **已有 UE4SS 4.0.0**，仅复制 [TeamReturn 文件夹](Win64/ue4ss/Mods/TeamReturn) 到 `ue4ss\Mods\`，在原有 `mods.txt` 中添加或启用一行 `TeamReturn : 1`。整包的 [mods.txt](Win64/ue4ss/Mods/mods.txt) 会关闭其他内置 Mod，请保留自己的配置。
 - **从上一版升级**，退出游戏，仅替换 [main.lua](Win64/ue4ss/Mods/TeamReturn/Scripts/main.lua)，然后重启。
 - **停用**，退出游戏，将 `TeamReturn : 1` 改为 `TeamReturn : 0`。要卸载可再移走 `TeamReturn` 文件夹。其他 Mod 可能共用 UE4SS，请保留共用文件。
+
+## 删除存点
+
+房主打开 Esc → 游戏 → 传送 → 全队回传，点击「删除」，选中要移除的存点，再点上方「确认删除」。点「返回」退出删除模式。未确认时可直接返回取消。删除期间暂停快捷键，删除后其余存点按时间前移，空行不可传送。例如删除最新存点后，默认 F6 会回到原来的第二个存点。仅影响本局的 Mod 存点，不改动游戏原生存档。
 
 ## 自定义快捷键
 
@@ -90,7 +94,7 @@ Cursor=F3
 | 提示或现象 | 处理方法 |
 | --- | --- |
 | 仅房主可用 | 让创建房间的人安装并操作 |
-| 按键无反应 | 确认没有多套一层 `Win64`，检查 `mods.txt` 和 `ue4ss\UE4SS.log` 中的 `[TeamReturn] 3.9.0 ready`。笔记本可能要配合 Fn |
+| 按键无反应 | 确认没有多套一层 `Win64`，检查 `mods.txt` 和 `ue4ss\UE4SS.log` 中的 `[TeamReturn] 3.10.0 ready`。笔记本可能要配合 Fn |
 
 ## 源码与致谢
 
