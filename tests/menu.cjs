@@ -25,6 +25,9 @@ function M:GetAddress() return self.id or 1 end
 function M:GetActiveWidget() return self.tab or self end
 function M:IsInViewport() return not self.hidden end
 function M:SetVisibility(v) self.vis=v end
+function M:SetJustification(v) self.justification=v end
+function M:SetPosition(v) self.pos=v end
+function M:SetSize(v) self.size=v end
 function M:SetText(t) self.text=t end
 function M:SetBrushColor(t) self.color=t end
 function M:IsHovered() return self.hover end
@@ -32,7 +35,7 @@ function M:IsPressed() return self.down end
 function M:GetChildrenCount() return #self.children end
 function M:GetChildAt(i) return self.children[i+1] end
 function StaticConstructObject() return setmetatable({children={}},{__index=function(_,k) return M[k] or (k:match("^Set") and function() end or nil) end}) end
-function M:AddChildToCanvas(t) table.insert(self.children,t) t.parent=self return StaticConstructObject() end
+function M:AddChildToCanvas(t) table.insert(self.children,t) t.parent=self t.slot=StaticConstructObject() return t.slot end
 function M:RemoveFromParent() self.hidden=true end
 function M:GetCachedGeometry() return self end
 function M:GetMousePositionOnPlatform() return 1 end
@@ -102,7 +105,9 @@ save=function() saves=saves+1 history[1]={meters="3m",number=1} show("存档成�
 restore=function(ctx,slot) recalls=recalls+1 assert(slot==1) end
 draw() assert(panel.vis==1)
 keys.F1() assert(panel.vis==3 and items.bg.vis==3)
-timers[6500]() assert(panel.vis==1)
+assert(not timers[6500] and expanded)
+show("test") timers[3000]() assert(panel.vis==3 and expanded)
+keys.F1() assert(panel.vis==1 and not expanded)
 show("存档成功") assert(panel.vis==3 and items.bg.vis==1 and items.toast.vis==3 and items.toast.color.G==0)
 timers[3000]() assert(panel.vis==1)
 print("hidden / F1 / timed toast OK")
@@ -111,15 +116,26 @@ mount(a,StaticConstructObject())
 assert(not keys.F4 and rows[6].enabled)
 for i=0,5 do assert(rows[i] and keys["F"..(5+i)]) end
 syncPage()
-assert(menuActive and page.vis==4 and #page.children==32)
+assert(menuActive and page.vis==4 and #page.children==88)
 local function press(i)
  local btn=rows[i].btn
  btn.hover=true btn.down=true scanButtons() scanButtons()
  btn.down=false scanButtons() btn.hover=false
 end
-assert(rows[1].btn.vis==1)
-rows[0].btn.hover=true scanButtons() assert(rows[0].color==hover)
-rows[0].btn.hover=false scanButtons() assert(rows[0].color==idle)
+assert(rows[1].btn.vis==1 and not keys.F3)
+assert(rows[6].txt.justification==1 and rows[7].txt.justification==1)
+local bottom=0
+for _,i in ipairs({0,1,2,3,4,5,8,9,10}) do
+ local box=rows[i].bg.slot
+ assert(box.pos.X==84 and box.size.X+box.pos.X==512 and box.pos.Y>bottom)
+ bottom=box.pos.Y+box.size.Y
+end
+assert(bottom<feedback.slot.pos.Y and not rows[10].enabled)
+press(8) assert(expanded) timers[210]() press(8) assert(not expanded) timers[210]()
+press(9) assert(zoom==3) timers[210]()
+print("Single page bounds, center alignment, HUD controls and no cursor binding OK")
+rows[0].btn.hover=true scanButtons() assert(rows[0].outlined and rows[0].edges[1].vis==3)
+rows[0].btn.hover=false scanButtons() assert(not rows[0].outlined and rows[0].edges[1].vis==1)
 press(0) assert(saves==1 and rows[1].txt.text:find("3m"))
 press(0) assert(saves==1)
 timers[210]()
@@ -133,7 +149,7 @@ for j=1,40 do
  local i=j%2
  rows[i].btn.hover=true rows[1-i].btn.hover=false
  scanButtons()
- assert(rows[i].color==hover and rows[1-i].color==idle)
+ assert(rows[i].outlined and not rows[1-i].outlined)
 end
 rows[0].btn.hover=true keys.LEFT_MOUSE_BUTTON()
 rows[0].btn.hover=false rows[1].btn.hover=true timers[40]()
@@ -162,9 +178,9 @@ function FindAllOf(name) if name=="Button" then return {native} end return {h} e
 function M:SetStyle(style) self.style=style end
 a.hidden=false
 mount(a,StaticConstructObject()) syncPage()
-assert(rows[0].native and rows[0].btn.style==native.WidgetStyle)
-assert(rows[1].color==clear and rows[2].btn.vis==1)
-print("Native style applied, empty rows disabled OK")
+assert(not rows[0].btn.style and rows[0].bg.color==idle)
+assert(rows[1].bg.color==idle and rows[2].btn.vis==1)
+print("No native gray overlay, empty rows disabled OK")
 `
 for(const suite of [hostTest,tests]) if(lauxlib.luaL_dostring(L,to_luastring(stub+s+suite)))throw Error(to_jsstring(lua.lua_tostring(L,-1)))
 
@@ -207,16 +223,18 @@ click(6) click(0) keys.F6()
 assert(capture and not config and #calls==0)
 keys.J() paint()
 assert(config:find("Save=J") and rows[0].key.text=="J")
-click(5) click(1) keys.NUM_ZERO() paint()
-assert(config:find("List=NUM0") and rows[1].key.text=="NUM0")
-click(2) click(5) assert(config:find("Size=OFF"))
+assert(#bindings==8 and not config:find("Cursor"))
+for _,i in ipairs({0,1,2,3,4,5,8,9,10}) do assert(rows[i].enabled) end
+click(8) keys.NUM_ZERO() paint()
+assert(config:find("List=NUM0") and rows[8].key.text=="NUM0")
+click(9) click(10) assert(config:find("Size=OFF"))
 click(6) keys.F5() keys.J() keys.NUM_ZERO() keys.F2()
 assert(table.concat(calls,",")=="0,-3")
-click(6) click(5) click(4) assert(config:find("Save=F5"))
+click(6) click(10) assert(config:find("Save=F5"))
 click(0) a.tab=StaticConstructObject() a.tab.id=2 syncPage()
 assert(not editing and not capture)
 keys.J() keys.F5() assert(#calls==3 and calls[3]==0)
-print("Live menu: duplicate, save, HUD labels, second page, disable, old key inactive, reset and tab exit OK")
+print("Live menu: duplicate, save, HUD labels, single page, disable, old key inactive, reset and tab exit OK")
 `)
 custom("Return2=K",`
 local a=StaticConstructObject()

@@ -7,16 +7,16 @@ using System.Collections.Generic;
 
 class Keybinds : Form {
     static readonly string FileName = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "TeamReturn-Keys.ini");
-    static readonly string[] Ids = "Save Return1 Return2 Return3 Return4 Return5 List Size Cursor".Split();
-    static readonly string[] Defaults = "F5 F6 F7 F8 F9 F10 F1 F2 F3".Split();
+    static readonly string[] Ids = "Save Return1 Return2 Return3 Return4 Return5 List Size".Split();
+    static readonly string[] Defaults = "F5 F6 F7 F8 F9 F10 F1 F2".Split();
     static readonly string[] Names = {
         "保存当前位置   Save position", "最新存点   Latest", "第 2 个   2nd newest",
         "第 3 个   3rd newest", "第 4 个   4th newest", "第 5 个   5th newest",
-        "存点列表   Toggle list", "界面大小   Resize", "鼠标指针   Cursor"
+        "存点列表   Toggle list", "界面大小   Resize"
     };
     readonly ComboBox[] boxes = new ComboBox[Ids.Length];
-    readonly Button save = new Button { Text="保存  Save", Width=122, Height=36, Left=296, Top=438 };
-    readonly Label status = new Label { Left=22, Top=394, Width=408, Height=42 };
+    readonly Button save = new Button { Text="保存  Save", Width=122, Height=36, Left=296, Top=398 };
+    readonly Label status = new Label { Left=22, Top=354, Width=408, Height=42 };
     public Keybinds() {
         Text="TeamReturn  ·  快捷键 / Key bindings";
         Font=new Font("Microsoft YaHei UI",10);
@@ -24,7 +24,7 @@ class Keybinds : Form {
         FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=false;
         StartPosition=FormStartPosition.CenterScreen;
-        ClientSize=new Size(440,494);
+        ClientSize=new Size(440,454);
         var keys=new List<string>{"OFF"};
         for(int i=1;i<=10;i++) keys.Add("F"+i);
         for(int i=0;i<10;i++) keys.Add("NUM"+i);
@@ -46,7 +46,7 @@ class Keybinds : Form {
             box.SelectedIndexChanged+=delegate { CheckKeys(); };
             Controls.Add(box);
         }
-        var reset=new Button{Text="恢复默认  Reset",Left=22,Top=438,Width=160,Height=36};
+        var reset=new Button{Text="恢复默认  Reset",Left=22,Top=398,Width=160,Height=36};
         reset.Click+=delegate { for(int i=0;i<Ids.Length;i++) boxes[i].SelectedItem=Defaults[i]; };
         save.Click+=delegate {
             try {

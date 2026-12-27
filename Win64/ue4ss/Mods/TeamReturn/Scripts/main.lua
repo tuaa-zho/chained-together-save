@@ -1,4 +1,4 @@
--- TeamReturn 3.10.0 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.11.0 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
@@ -8,7 +8,7 @@ local function log(s) print("[TeamReturn] "..s.."\n") end
 local bindings={
     {"Save",0,"F5"},{"Return1",1,"F6"},{"Return2",2,"F7"},
     {"Return3",3,"F8"},{"Return4",4,"F9"},{"Return5",5,"F10"},
-    {"List",-3,"F1"},{"Size",-2,"F2"},{"Cursor",-4,"F3"}
+    {"List",-3,"F1"},{"Size",-2,"F2"}
 }
 local labels={}
 local function keyCode(name)
@@ -77,7 +77,7 @@ local function activeHUD(a)
 end
 local expanded,zoom,notice=false,2,nil
 local sizes={0.84,1,1.12,1.24}
-local items,mouse={},nil
+local items={}
 local selected,page,ref,rows,title,feedback
 local function inMenu()
  if not valid(page) or not activeHUD(ref) then return false end
@@ -187,7 +187,7 @@ local function checkHUD()
   if not ctx then return end
   if lastSession~=ctx.session then
    if valid(panel) then panel:RemoveFromParent() end
-   panel,height,notice,expanded=nil,nil,nil,false
+   panel,height,notice=nil,nil,nil
    lastSession=ctx.session
   end
   if not activeHUD(height) or not valid(panel) or not valid(panel:GetParent()) then refresh() end
@@ -409,18 +409,10 @@ local function restore(ctx,slot)
     end)
     if not ok then release() log(tostring(err)) end
 end
-local peekTicket
 local function peek()
  expanded=not expanded
  notice=nil
  epoch=epoch+1
- if expanded then
-  local ticket={}
-  peekTicket=ticket
-  ExecuteInGameThreadWithDelay(6500,function()
-   if peekTicket==ticket then expanded=false refresh() end
-  end)
- end
  refresh()
 end
 local choose
@@ -429,15 +421,6 @@ local function action(slot)
     if slot>=0 then selected=nil end
     local ctx,msg=context()
     if not ctx then log(msg) return show(msg=="Host only" and "仅房主可用" or "等待队员就绪") end
-    if slot==-4 then
-        if inMenu() then return end
-        if valid(mouse) then mouse.bShowMouseCursor=false mouse=nil
-        else
-            local pc=H.GetPlayerController()
-            if valid(pc) and not pc.bShowMouseCursor then pc.bShowMouseCursor=true mouse=pc end
-        end
-        return
-    end
     if slot==-3 then return peek() end
     if slot==-2 then zoom=zoom%#sizes+1 return refresh() end
     if busy then return show("正在回传") end
@@ -446,7 +429,7 @@ end
 local editing,capture,hint
 local registered,dispatch={},{}
 local captions={"保存当前位置","回传最新存点","回传第 2 个","回传第 3 个","回传第 4 个",
-                "回传第 5 个","显示存点列表","调整界面大小","显示鼠标指针"}
+                "回传第 5 个","显示存点列表","调整界面大小"}
 local function persist()
     local path=os.getenv("LOCALAPPDATA").."\\TeamReturn-Keys.ini"
     local lines={}
@@ -517,10 +500,9 @@ local function editorClick(i)
     hint=nil
     if i==6 then
         selected,capture=nil,nil
-        if editing then editing=nil else enableCapture() editing=1 end
-    elseif i==5 then
-        if capture then assign("—") else editing=3-editing end
-    elseif editing==2 and i==4 then
+        if editing then editing=nil else enableCapture() editing=true end
+    elseif i==10 then
+        if capture then return assign("—") end
         dispatch={}
         for _,b in ipairs(bindings) do
             local slot,key=b[2],b[3]
@@ -529,41 +511,23 @@ local function editorClick(i)
         end
         updateKeys()
     else
-        local index=(editing-1)*5+i+1
+        local index=i<6 and i+1 or i-1
         if capture==index then capture=nil else capture=index end
     end
 end
 local down,locked,menuActive=nil,false,false
--- Resolve the game's own teleport button once, before adding any mod controls.
-local function teleportButton(group)
- local id=group:GetAddress()
- for _,button in ipairs(FindAllOf("Button") or {}) do
-  if valid(button) and button.WidgetStyle then
-   local p=button:GetParent()
-   for depth=1,12 do
-    if not valid(p) then break end
-    if p:GetAddress()==id then return button end
-    local parent=p:GetParent()
-    if not valid(parent) then
-     local tree=p:GetOuter()
-     parent=valid(tree) and tree:GetOuter()
-     if not valid(parent) or not parent:GetFullName():find("W_SettingsMain_C_",1,true) then break end
-    end
-    p=parent
-   end
-  end
- end
-end
+-- The two header controls keep their own hit boxes. All eight bindings fit below.
+local lastRow=10
+local function header(i) return i==6 or i==7 end
 local idle={R=0,G=0,B=0,A=.68}
-local hover={R=1,G=1,B=1,A=.22}
-local pressed={R=1,G=1,B=1,A=.38}
+local white={R=1,G=1,B=1,A=1}
 local clear={R=0,G=0,B=0,A=0}
 local footerText
 local function mount(a,c)
  local tree=c:GetOuter()
  for j=c:GetChildrenCount()-1,0,-1 do
   local o=c:GetChildAt(j)
-  if o:GetClass():GetFName():ToString()=="CanvasPanel" and (o:GetChildrenCount()==32 or o:GetChildrenCount()==29 or o:GetChildrenCount()==26 or o:GetChildrenCount()==23 or o:GetChildrenCount()==30) and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
+  if o:GetClass():GetFName():ToString()=="CanvasPanel" and o:GetChildrenCount()>=20 and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
  end
  local function make(cl) return StaticConstructObject(cl,tree,FName("None")) end
  local root=make(c:GetClass())
@@ -575,8 +539,9 @@ local function mount(a,c)
   o:SetVisibility(3)
   return o
  end
- local function label(x,y,t,z)
-  local o=put(make(a:GetClass()),x,y,720,80)
+ local function label(x,y,t,z,width)
+  local o=put(make(a:GetClass()),x,y,width and width/(z*1.46) or 720,80)
+  if width then o:SetJustification(1) end
   o:SetRenderTransformPivot({X=0,Y=0})
   if t:match("^F%d+$") then pcall(function() o:SetFont(a.Font) end) else z=z*1.46 end
   o:SetRenderScale({X=z,Y=z})
@@ -586,46 +551,43 @@ local function mount(a,c)
  end
  editing,capture,hint=nil,nil,nil
  deleting,removal=nil,nil
- title=label(0,0,"全队回传",1)
+ title=label(50,6,"全队回传",.89)
  rows={}
  footerText=nil
- local found,source=pcall(teleportButton,a:GetParent())
- if not found then source=nil end
- for i=0,7 do
-  local x,y,w=32,85+i*67,480
-  if i>=6 then x,y,w=(i==6 and 256 or 390),9,122 end
-  local b=put(make(StaticFindObject("/Script/UMG.Border")),x,y,w,57)
-  b:SetBrushColor(idle)
-  local r={bg=b}
+ local border=StaticFindObject("/Script/UMG.Border")
+ local function block(x,y,w,h,color)
+  local o=put(make(border),x,y,w,h)
+  o:SetBrushColor(color)
+  return o
+ end
+ for i=0,lastRow do
+  -- Keep the right edge fixed and leave two more characters on the left.
+  local index=i<6 and i or i-2
+  local x,y,w,h=84,78+index*46,428,40
+  if header(i) then x,y,w,h=(i==6 and 256 or 390),9,122,57 end
+  local r={bg=block(x,y,w,h,idle)}
   local ok,btn=pcall(function()
-   local o=put(make(StaticFindObject("/Script/UMG.Button")),x,y,w,57)
+   local o=put(make(StaticFindObject("/Script/UMG.Button")),x,y,w,h)
    o:SetBackgroundColor(clear)
    o:SetVisibility(0)
    return o
   end)
-  if ok then
-   r.btn=btn
-   if source then
-    r.native=pcall(function()
-     local color=source.BackgroundColor
-     if color and color.A==0 then error("Invisible style") end
-     btn:SetStyle(source.WidgetStyle)
-     btn:SetBackgroundColor(color or {R=1,G=1,B=1,A=1})
-    end)
-   end
-  else b:SetVisibility(0) end
-  -- Hit-test-invisible labels stay above the native button in all states.
-  if i>=6 then
-   r.txt=label(x+24,y+9,i==6 and "改键" or "删除",.56)
+  if ok then r.btn=btn else r.bg:SetVisibility(0) end
+  -- Draw a hit-test-invisible white stroke without changing the card fill.
+  r.edges={block(x,y,w,2,white),block(x,y+h-2,w,2,white),
+           block(x,y+2,2,h-4,white),block(x+w-2,y+2,2,h-4,white)}
+  for _,edge in ipairs(r.edges) do edge:SetVisibility(1) end
+  if header(i) then
+   r.txt=label(x,y+14,i==6 and "改键" or "删除",.56,w)
    r.enabled=true
   else
-   r.key=label(49,y+10,"F1",.55)
-   r.key:SetText(FText(labels[i]))
-   r.txt=label(163,y+10,"",.56)
+   r.key=label(x+16,y+4,"F1",.5)
+   r.key:SetText(FText(labels[i] or ""))
+   r.txt=label(x+116,y+5,"",.48)
   end
   rows[i]=r
  end
- feedback=label(32,497,"",.5)
+ feedback=label(84,497,"",.46)
  local sl=c:AddChildToCanvas(root)
  sl:SetSize({X=530,Y=553})
  sl:SetAnchors({Minimum={X=1,Y=0},Maximum={X=1,Y=0}})
@@ -635,16 +597,14 @@ local function mount(a,c)
  page,ref=root,a
  down=nil
  root:SetVisibility(1)
- log("Mounted TeamReturn ("..(rows[0].native and "native" or "fallback")..") in "..a:GetFullName())
+ log("Mounted TeamReturn in "..a:GetFullName())
 end
 local function shade(r,hot,held)
- local color=idle
- if r.enabled then
-  if r.chosen or (held and not r.native) then color=pressed
-  elseif r.native then color=clear
-  elseif hot then color=hover end
+ local outlined=r.enabled and (hot or held or r.chosen) or false
+ if r.outlined~=outlined then
+  r.outlined=outlined
+  for _,edge in ipairs(r.edges) do edge:SetVisibility(outlined and 3 or 1) end
  end
- if r.color~=color then r.bg:SetBrushColor(color) r.color=color end
 end
 local function paint()
  for i=6,7 do
@@ -654,10 +614,17 @@ local function paint()
   shade(toggle,toggle.hot,down==i)
  end
  if removal and (session~=removal.session or history[removal.slot]~=removal.snap) then removal=nil end
- for i=0,5 do
+ for _,i in ipairs({0,1,2,3,4,5,8,9,10}) do
   local r=rows[i]
   local s=history[i]
-  local enabled=editing~=nil or i==0 or s~=nil
+  local visible=i<8 or (i<10 and not deleting) or editing==true
+  local enabled=visible and (editing==true or i==0 or i>=8 or s~=nil)
+  if r.visible~=visible then
+   r.visible=visible
+   r.bg:SetVisibility(visible and (valid(r.btn) and 3 or 0) or 1)
+   r.key:SetVisibility(visible and 3 or 1)
+   r.txt:SetVisibility(visible and 3 or 1)
+  end
   if deleting and i==0 then enabled=removal~=nil and not busy end
   if enabled~=r.enabled then
    r.enabled=enabled
@@ -678,21 +645,25 @@ local function paint()
     if r.chosen then k=">" end
    end
   elseif editing then
-   local idx=(editing-1)*5+i+1
-   if i==5 then
+   local idx=i<6 and i+1 or i-1
+   if i==10 then
     k=""
-    str=capture and "禁用所选按键" or (editing==1 and "下一页    1 / 2" or "上一页    2 / 2")
-   elseif idx==10 then
-    k=""
-    str="恢复全部默认键"
+    str=capture and "禁用所选按键" or "恢复全部默认键"
    else
     r.chosen=capture==idx
     k=r.chosen and "..." or labels[bindings[idx][2]]
     str=captions[idx]
    end
+  elseif i==8 then
+   k=labels[-3]
+   str=expanded and "收起存点列表" or "展开存点列表"
+  elseif i==9 then
+   k=labels[-2]
+   str="调整界面大小"
   end
+  k=k or ""
   if r.keyText~=k then
-   local z=#k>3 and .42 or .55
+   local z=#k>3 and .39 or .49
    r.key:SetText(FText(k)) r.key:SetRenderScale({X=z,Y=z}) r.keyText=k
   end
   if str~=r.text then r.txt:SetText(FText(str)) r.text=str end
@@ -784,6 +755,7 @@ local function activate(i,source)
  if i==6 then deleting,removal=nil,nil end
  if i==7 or deleting then deleteClick(i) paint() return end
  if i==6 or editing then editorClick(i) paint() return end
+ if i==8 or i==9 then action(i==8 and -3 or -2) paint() return end
  log(("Menu clicked %d via %s"):format(i,source))
  choose(i)
  if selected and i>=1 and i<=5 then
@@ -806,7 +778,7 @@ end
 local function scanButtons()
  if not menuActive or not inMenu() then down=nil return end
  local held
- for i=0,7 do
+ for i=0,lastRow do
   local r=rows[i]
   if r.enabled then
    local hit=valid(r.btn) and r.btn or r.bg
@@ -884,14 +856,14 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
   if not menuActive or locked then return end
   local original=page
   local startRow
-  for i=0,7 do
+  for i=0,lastRow do
    local r=rows[i]
    if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then startRow=i break end
   end
   ExecuteInGameThreadWithDelay(40,function()
    local ok,e=pcall(function()
     if original~=page or not menuActive or not inMenu() or locked or down~=nil then return end
-    for i=0,7 do
+    for i=0,lastRow do
      local r=rows[i]
      if isPressed(r) then down=i return end
      if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then
@@ -904,8 +876,8 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
     local slate=StaticFindObject("/Script/UMG.Default__SlateBlueprintLibrary")
     if not valid(lib) or not valid(slate) then return end
     local pos=lib:GetMousePositionOnPlatform()
-    for i=0,7 do
-     if slate:IsUnderLocation(rows[i].bg:GetCachedGeometry(),pos) then
+    for i=0,lastRow do
+     if rows[i].enabled and slate:IsUnderLocation(rows[i].bg:GetCachedGeometry(),pos) then
       if startRow==nil or startRow==i then activate(i,"geometry") end
       return
      end
@@ -930,4 +902,4 @@ for _,b in ipairs(bindings) do
         end
     end
 end
-log("3.10.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")
+log("3.11.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")

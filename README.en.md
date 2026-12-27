@@ -4,7 +4,7 @@
 
 Press **F5** to mark the host's position and **F6** to bring everyone back during a fall. The host can also pick one of the last five checkpoints by height from the game's teleport menu. Only the host needs to install the mod. It supports solo play and groups of 2–4.
 
-**v3.10.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
+**v3.11.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
 
 [Download ZIP from GitHub](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [Download ZIP from Gitee](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -50,7 +50,7 @@ As host, go to Esc → Game → Teleport → 全队回传. Click 删除 (Delete)
 
 ## Custom key bindings
 
-Go to Esc → Game → Teleport → 全队回传 → 改键. Click an action and press a new key. Changes apply and save immediately. Click the same row to cancel or use the bottom button to disable the selected shortcut. Page 2 lets you reset all keys. Use F1–F10, digits, numpad digits or letters except WASD.
+Go to Esc → Game → Teleport → 全队回传 → 改键. Click an action and press a new key. Changes apply and save immediately. Click the same row to cancel or use the bottom button to disable the selected shortcut. All eight actions fit on one page. With no key selected, use the bottom button to reset defaults. Use F1–F10, digits, numpad digits or letters except WASD.
 
 Alternatively, close the game and run **Keybinds.exe** beside Install.exe in the Workshop folder. Choose keys, click Save and restart. NUM means numpad (enable Num Lock). OFF disables a shortcut without disabling mouse controls. Click Reset then Save to restore defaults.
 
@@ -65,12 +65,11 @@ Return4=F9
 Return5=F10
 List=F1
 Size=F2
-Cursor=F3
 ~~~
 
 ## Controls
 
-**Mouse** — Press Esc and open the game settings tab with the teleport options. The mod's interface uses Chinese labels. Find **全队回传** (Team Return) on the right. Click **保存当前位置** (Save current position). Click a row with a height to close settings and recall the team. If the menu stays open, close it manually to complete the recall. Empty rows are dimmed and inactive. Hover and press effects use the native teleport button style when available, with a translucent highlight as a fallback.
+**Mouse** — Press Esc and open the game settings tab with the teleport options. The mod's interface uses Chinese labels. Find **全队回传** (Team Return) on the right. Click **保存当前位置** (Save current position). Click a row with a height to close settings and recall the team. If the menu stays open, close it manually to complete the recall. Empty rows are dimmed and inactive. Hovering outlines the button in white.
 
 **Keyboard** — During gameplay, recall keys act immediately. In the teleport menu, a recall key selects a checkpoint for when you close settings.
 
@@ -79,9 +78,8 @@ Cursor=F3
 | F5 | Save the host's current position. Look for 存档成功 (saved) |
 | F6 | Return to the newest checkpoint |
 | F7 / F8 / F9 / F10 | Return to the second, third, fourth or fifth most recent checkpoint |
-| F1 | Show or hide the temporary list. It closes after about 6.5 seconds |
-| F2 | Cycle through sizes for the temporary list and notifications |
-| F3 | Toggle the mod's mouse cursor outside the teleport menu |
+| F1 | Show the checkpoint list until you press the key again |
+| F2 | Cycle through sizes for the checkpoint list and notifications |
 
 **Example** — Save at 1,500 m and then at 1,600 m. F6 now takes you to 1,600 m and F7 to 1,500 m. The list follows save time, regardless of height. A sixth save replaces the oldest entry.
 
@@ -94,7 +92,7 @@ TeamReturn uses the game's rescue system and attempts to restore each player's s
 | Message or symptom | What to do |
 | --- | --- |
 | 仅房主可用 (host only) | Ask the lobby host to install and operate the mod |
-| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.10.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
+| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.11.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
 
 ## Source and credits
 
