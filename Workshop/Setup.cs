@@ -13,7 +13,7 @@ class Setup {
     const string Mod = @"ue4ss\Mods\TeamReturn";
     const string Script = Mod + @"\Scripts\main.lua";
     const string Config = @"ue4ss\Mods\mods.txt";
-    const string Title = "TeamReturn 3.8.0";
+    const string Title = "TeamReturn 3.9.0";
     static string here = AppDomain.CurrentDomain.BaseDirectory;
     static string source = Path.Combine(here, "Win64");
     static string root;
@@ -93,7 +93,7 @@ class Setup {
                 throw new Exception("请先退出游戏 / Close the game first");
             if(!quiet && MessageBox.Show((remove?"卸载 / Uninstall TeamReturn?":"安装或更新 / Install or update TeamReturn?")+"\n\n"+root,Title,MessageBoxButtons.YesNo)!=DialogResult.Yes) return 2;
             Apply(remove);
-            if(!quiet) MessageBox.Show(remove?"已移除脚本，保留 UE4SS / Removed script, kept UE4SS":"安装成功 / Installed. Keybinds.exe 可改键 / Customize shortcuts",Title);
+            if(!quiet) MessageBox.Show(remove?"已移除脚本，保留 UE4SS / Removed script, kept UE4SS":"安装成功 / Installed. 传送 → 改键 / Teleport → 改键",Title);
             return 0;
         } catch(Exception e) {
             if(!quiet) MessageBox.Show(e.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Error);

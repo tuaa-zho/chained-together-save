@@ -1,4 +1,4 @@
--- TeamReturn 3.8.0 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.9.0 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
@@ -123,10 +123,10 @@ local function hud()
    for i=1,5 do
     local y=42+(i-1)*32
     rect(9,y,268,29,0,0,0)
-    label(18,y+4,labels[i],#labels[i]>3 and .40 or .52)
+    items["key"..i]=label(18,y+4,labels[i],#labels[i]>3 and .40 or .52)
     items[i]=label(91,y+4,"--",.52)
    end
-   label(14,211,labels[0].."  保存当前位置",.50)
+   items.save=label(14,211,labels[0].."  保存当前位置",.50)
    items.toast=rect(0,252,286,40,0,0,0)
    items.msg=label(14,260,"",.53)
    items.bs=slots[items.toast]
@@ -439,14 +439,94 @@ local function action(slot)
     if busy then return show("正在回传") end
     if slot==0 then save(ctx) else restore(ctx,slot) end
 end
-local function bind(key,slot)
+local editing,capture,hint
+local registered,dispatch={},{}
+local captions={"保存当前位置","回传最新存点","回传第 2 个","回传第 3 个","回传第 4 个",
+                "回传第 5 个","显示存点列表","调整界面大小","显示鼠标指针"}
+local function persist()
+    local path=os.getenv("LOCALAPPDATA").."\\TeamReturn-Keys.ini"
+    local lines={}
+    for _,b in ipairs(bindings) do
+        local k=labels[b[2]]
+        lines[#lines+1]=b[1].."="..(k=="—" and "OFF" or k)
+    end
+    local file=assert(io.open(path,"w"))
+    local ok=file:write(table.concat(lines,"\n"),"\n")
+    assert(file:close() and ok)
+end
+local function updateKeys()
+    local ok,err=pcall(persist)
+    if not ok then log(tostring(err)) end
+    hint=ok and "已保存 · 立即生效" or "仅本局生效 · 写入失败"
+    capture=nil
+    if activeHUD(height) and valid(panel) then
+        items.save:SetText(FText(labels[0].."  保存当前位置"))
+        for i=1,5 do
+            local t=items["key"..i]
+            local z=#labels[i]>3 and .40 or .52
+            t:SetText(FText(labels[i]))
+            t:SetRenderScale({X=z,Y=z})
+        end
+    end
+end
+local function assign(key)
+    local slot=bindings[capture][2]
+    if dispatch[key] and dispatch[key]~=slot then
+        hint=key.." 已占用，请换一个键"
+        return
+    end
+    dispatch[labels[slot]]=nil
+    labels[slot]=key
+    if key~="—" then dispatch[key]=slot end
+    updateKeys()
+end
+local function route(key)
+    if editing then
+        if capture and inMenu() then assign(key) end
+        return
+    end
+    if dispatch[key] then action(dispatch[key]) end
+end
+local function bind(key)
+    if registered[key] then return true end
+    local code=keyCode(key)
+    if not code then return false end
+    local ok,taken=pcall(IsKeyBindRegistered,code,{})
+    if ok and taken then return false end
     local function press()
         ExecuteInGameThread(function()
-            local ok,err=pcall(action,slot)
+            local ok,err=pcall(route,key)
             if not ok then log(tostring(err)) show("操作失败  请重试") end
         end)
     end
-    RegisterKeyBind(key,press)
+    RegisterKeyBind(code,press)
+    registered[key]=true
+    return true
+end
+local function enableCapture()
+    for i=1,10 do bind("F"..i) end
+    for i=0,9 do bind(tostring(i)) bind("NUM"..i) end
+    for k in ("BCEFGHIJKLMNOPQRTUVXYZ"):gmatch(".") do bind(k) end
+end
+local function editorClick(i)
+    hint=nil
+    if i==6 then
+        selected,capture=nil,nil
+        if editing then editing=nil else enableCapture() editing=1 end
+    elseif i==5 then
+        if capture then assign("—") else editing=3-editing end
+    elseif editing==2 and i==4 then
+        dispatch={}
+        for _,b in ipairs(bindings) do
+            local slot,key=b[2],b[3]
+            labels[slot]=registered[key] and key or "—"
+            if registered[key] then dispatch[key]=slot end
+        end
+        updateKeys()
+    else
+        local index=(editing-1)*5+i+1
+        if capture==index then capture=nil else capture=index end
+    end
 end
 local down,locked,menuActive=nil,false,false
 -- Resolve the game's own teleport button once, before adding any mod controls.
@@ -478,7 +558,7 @@ local function mount(a,c)
  local tree=c:GetOuter()
  for j=c:GetChildrenCount()-1,0,-1 do
   local o=c:GetChildAt(j)
-  if o:GetClass():GetFName():ToString()=="CanvasPanel" and (o:GetChildrenCount()==26 or o:GetChildrenCount()==23 or o:GetChildrenCount()==30) and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
+  if o:GetClass():GetFName():ToString()=="CanvasPanel" and (o:GetChildrenCount()==29 or o:GetChildrenCount()==26 or o:GetChildrenCount()==23 or o:GetChildrenCount()==30) and o:GetChildAt(0):GetFName():ToString():find("TextBlock") and o:GetChildAt(0):GetText():ToString()=="全队回传" then o:RemoveFromParent() end
  end
  local function make(cl) return StaticConstructObject(cl,tree,FName("None")) end
  local root=make(c:GetClass())
@@ -499,18 +579,20 @@ local function mount(a,c)
   o:SetShadowOffset({X=1,Y=1})
   return o
  end
+ editing,capture,hint=nil,nil,nil
  title=label(0,0,"全队回传",1)
  rows={}
  footerText=nil
  local found,source=pcall(teleportButton,a:GetParent())
  if not found then source=nil end
- for i=0,5 do
-  local y=85+i*67
-  local b=put(make(StaticFindObject("/Script/UMG.Border")),32,y,480,57)
+ for i=0,6 do
+  local x,y,w=32,85+i*67,480
+  if i==6 then x,y,w=335,9,177 end
+  local b=put(make(StaticFindObject("/Script/UMG.Border")),x,y,w,57)
   b:SetBrushColor(idle)
   local r={bg=b}
   local ok,btn=pcall(function()
-   local o=put(make(StaticFindObject("/Script/UMG.Button")),32,y,480,57)
+   local o=put(make(StaticFindObject("/Script/UMG.Button")),x,y,w,57)
    o:SetBackgroundColor(clear)
    o:SetVisibility(0)
    return o
@@ -527,8 +609,14 @@ local function mount(a,c)
    end
   else b:SetVisibility(0) end
   -- Hit-test-invisible labels stay above the native button in all states.
-  r.key=label(54,y+10,labels[i],#labels[i]>3 and .49 or .59)
-  r.txt=label(158,y+10,"",.59)
+  if i==6 then
+   r.txt=label(x+24,y+9,"改键",.58)
+   r.enabled=true
+  else
+   r.key=label(49,y+10,"F1",.55)
+   r.key:SetText(FText(labels[i]))
+   r.txt=label(163,y+10,"",.56)
+  end
   rows[i]=r
  end
  feedback=label(32,497,"",.5)
@@ -553,10 +641,14 @@ local function shade(r,hot,held)
  if r.color~=color then r.bg:SetBrushColor(color) r.color=color end
 end
 local function paint()
+ local toggle=rows[6]
+ local toggleText=editing and "返回" or "改键"
+ if toggle.text~=toggleText then toggle.txt:SetText(FText(toggleText)) toggle.text=toggleText end
+ shade(toggle,toggle.hot,down==6)
  for i=0,5 do
   local r=rows[i]
   local s=history[i]
-  local enabled=i==0 or s~=nil
+  local enabled=editing~=nil or i==0 or s~=nil
   if enabled~=r.enabled then
    r.enabled=enabled
    if valid(r.btn) then r.btn:SetVisibility(enabled and 0 or 1) end
@@ -565,10 +657,30 @@ local function paint()
   end
   r.chosen=selected and selected.slot==i
   local str=i==0 and "保存当前位置" or s and (s.meters.."     "..(i==1 and "最新" or "#"..s.number)) or "—"
+  local k=labels[i]
+  if editing then
+   local idx=(editing-1)*5+i+1
+   if i==5 then
+    k=""
+    str=capture and "禁用所选按键" or (editing==1 and "下一页    1 / 2" or "上一页    2 / 2")
+   elseif idx==10 then
+    k=""
+    str="恢复全部默认键"
+   else
+    r.chosen=capture==idx
+    k=r.chosen and "..." or labels[bindings[idx][2]]
+    str=captions[idx]
+   end
+  end
+  if r.keyText~=k then
+   local z=#k>3 and .42 or .55
+   r.key:SetText(FText(k)) r.key:SetRenderScale({X=z,Y=z}) r.keyText=k
+  end
   if str~=r.text then r.txt:SetText(FText(str)) r.text=str end
   shade(r,r.hot,down==i)
  end
  local msg=selected and ((selected.auto and "正在回传  " or "关闭设置回传  ")..labels[selected.slot]) or notice or "本局存档    "..#history.." / 5"
+ if editing then msg=hint or (capture and "按新键 · 再点同一行取消" or "点击要更改的操作") end
  if msg~=footerText then feedback:SetText(FText(msg)) footerText=msg end
 end
 
@@ -619,6 +731,7 @@ local function activate(i,source)
  if locked or not inMenu() or not rows[i].enabled then return end
  locked=true
  ExecuteInGameThreadWithDelay(210,function() locked=false end)
+ if i==6 or editing then editorClick(i) paint() return end
  log(("Menu clicked %d via %s"):format(i,source))
  choose(i)
  if selected and i>=1 and i<=5 then
@@ -641,7 +754,7 @@ end
 local function scanButtons()
  if not menuActive or not inMenu() then down=nil return end
  local held
- for i=0,5 do
+ for i=0,6 do
   local r=rows[i]
   if r.enabled then
    local hit=valid(r.btn) and r.btn or r.bg
@@ -662,6 +775,7 @@ local function scanButtons()
  end
 end
 local function syncPage()
+ if editing and not inMenu() then editing,capture,hint=nil,nil,nil end
  if selected and (not valid(ref) or not activeHUD(ref)) then
   local pending=selected
   selected=nil
@@ -717,14 +831,14 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
   if not menuActive or locked then return end
   local original=page
   local startRow
-  for i=0,5 do
+  for i=0,6 do
    local r=rows[i]
    if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then startRow=i break end
   end
   ExecuteInGameThreadWithDelay(40,function()
    local ok,e=pcall(function()
     if original~=page or not menuActive or not inMenu() or locked or down~=nil then return end
-    for i=0,5 do
+    for i=0,6 do
      local r=rows[i]
      if isPressed(r) then down=i return end
      if (valid(r.btn) and r.btn:IsHovered()) or r.bg:IsHovered() then
@@ -737,7 +851,7 @@ RegisterKeyBind(Key.LEFT_MOUSE_BUTTON,function()
     local slate=StaticFindObject("/Script/UMG.Default__SlateBlueprintLibrary")
     if not valid(lib) or not valid(slate) then return end
     local pos=lib:GetMousePositionOnPlatform()
-    for i=0,5 do
+    for i=0,6 do
      if slate:IsUnderLocation(rows[i].bg:GetCachedGeometry(),pos) then
       if startRow==nil or startRow==i then activate(i,"geometry") end
       return
@@ -755,14 +869,12 @@ for _,b in ipairs(bindings) do
     local key=prefs[name] or b[3]
     labels[slot]="—"
     if key~="OFF" then
-        local code=keyCode(key)
-        local ok,taken=pcall(IsKeyBindRegistered,code,{})
-        if ok and taken then
-            log(name.." skipped: "..key.." already registered")
-        else
-            bind(code,slot)
+        if bind(key) then
+            dispatch[key]=slot
             labels[slot]=key
+        else
+            log(name.." skipped: "..key.." already registered")
         end
     end
 end
-log("3.8.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")
+log("3.9.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")

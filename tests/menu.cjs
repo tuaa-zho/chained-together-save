@@ -108,10 +108,10 @@ timers[3000]() assert(panel.vis==1)
 print("hidden / F1 / timed toast OK")
 local a=StaticConstructObject()
 mount(a,StaticConstructObject())
-assert(not keys.F4 and not rows[6])
+assert(not keys.F4 and rows[6].enabled)
 for i=0,5 do assert(rows[i] and keys["F"..(5+i)]) end
 syncPage()
-assert(menuActive and page.vis==4 and #page.children==26)
+assert(menuActive and page.vis==4 and #page.children==29)
 local function press(i)
  local btn=rows[i].btn
  btn.hover=true btn.down=true scanButtons() scanButtons()
@@ -187,3 +187,34 @@ assert(rows[4].key.text=="—")
 for(const data of ["Save=F6","Save=W","Save=F12","Save=BAD"]) custom(data,"assert(keys.F5 and keys.F6)")
 custom("Save=F6\nReturn1=F5","assert(labels[0]=='F6' and labels[1]=='F5')")
 console.log("Custom dispatch, labels, reserved keys, duplicates, swapped keys, OFF and occupied keys OK")
+custom("",`
+local config
+io.open=function(_,mode)
+ assert(mode=="w")
+ return {write=function(_,data) config=data return true end,close=function() return true end}
+end
+local a=StaticConstructObject()
+H.GetPlayerController=function() return nil end
+mount(a,StaticConstructObject()) syncPage()
+local calls={}
+action=function(slot) calls[#calls+1]=slot end
+local function click(i)
+ local b=rows[i].btn
+ b.hover=true b.down=true scanButtons()
+ b.down=false scanButtons() b.hover=false timers[210]()
+end
+click(6) click(0) keys.F6()
+assert(capture and not config and #calls==0)
+keys.J() paint()
+assert(config:find("Save=J") and rows[0].key.text=="J")
+click(5) click(1) keys.NUM_ZERO() paint()
+assert(config:find("List=NUM0") and rows[1].key.text=="NUM0")
+click(2) click(5) assert(config:find("Size=OFF"))
+click(6) keys.F5() keys.J() keys.NUM_ZERO() keys.F2()
+assert(table.concat(calls,",")=="0,-3")
+click(6) click(5) click(4) assert(config:find("Save=F5"))
+click(0) a.tab=StaticConstructObject() a.tab.id=2 syncPage()
+assert(not editing and not capture)
+keys.J() keys.F5() assert(#calls==3 and calls[3]==0)
+print("Live menu: duplicate, save, HUD labels, second page, disable, old key inactive, reset and tab exit OK")
+`)

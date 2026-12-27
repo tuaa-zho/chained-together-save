@@ -17,8 +17,9 @@
 [*]支持单人及 2–4 人联机。
 [/list]
 
-[h1]自定义快捷键 · v3.8.0[/h1]
-退出游戏，打开下方安装目录中的 [b]Keybinds.exe[/b]，选择按键并保存，再启动游戏。NUM 表示数字小键盘，OFF 可关闭单项快捷键。重复键无法保存。已安装工坊加载器的玩家无需重新安装。
+[h1]自定义快捷键 · v3.9.0[/h1]
+游戏内按 Esc → 游戏 → 传送 → 全队回传 → 改键。点击要修改的操作，再按新键，立即生效并自动保存。再点同一行取消选择，也可禁用所选按键。第二页可恢复全部默认键。支持 F1–F10、数字、小键盘数字和除 WASD 外的字母。
+也可退出游戏，打开下方安装目录中的 [b]Keybinds.exe[/b]，选择按键并保存，再启动游戏。NUM 表示数字小键盘，OFF 可关闭单项快捷键。重复键无法保存。已安装工坊加载器的玩家无需重新安装。
 
 [b]默认按键[/b]
 
@@ -92,8 +93,9 @@ Create checkpoints anywhere without relying on official checkpoints. Instantly t
 [*]Supports solo and 2–4 player multiplayer.
 [/list]
 
-[h1]Custom key bindings · v3.8.0[/h1]
-Close the game, run [b]Keybinds.exe[/b] next to Install.exe, choose keys, save and restart the game. NUM means numpad. OFF disables a shortcut. Duplicate keys cannot be saved. Existing Workshop loader users do not need to reinstall.
+[h1]Custom key bindings · v3.9.0[/h1]
+Go to Esc → Game → Teleport → 全队回传 → 改键. Click an action and press a new key. Changes apply and save immediately. Click the same row to cancel or use the bottom button to disable the selected shortcut. Page 2 lets you reset all keys. Use F1–F10, digits, numpad digits or letters except WASD.
+Alternatively, close the game, run [b]Keybinds.exe[/b] next to Install.exe, choose keys, save and restart the game. NUM means numpad. OFF disables a shortcut. Duplicate keys cannot be saved. Existing Workshop loader users do not need to reinstall.
 
 [b]Default controls[/b]
 

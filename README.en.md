@@ -4,7 +4,7 @@
 
 Press **F5** to mark the host's position and **F6** to bring everyone back during a fall. The host can also pick one of the last five checkpoints by height from the game's teleport menu. Only the host needs to install the mod. It supports solo play and groups of 2–4.
 
-**v3.8.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
+**v3.9.0** · Windows x64 · Targets game version **1.12.15** · Includes UE4SS **4.0.0**
 
 [Download ZIP from GitHub](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [Download ZIP from Gitee](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -46,7 +46,9 @@ ChainedTogether\Binaries\Win64\
 
 ## Custom key bindings
 
-Close the game and run **Keybinds.exe** beside Install.exe in the Workshop folder. Choose keys, click Save and restart. NUM means numpad (enable Num Lock). OFF disables a shortcut without disabling mouse controls. Click Reset then Save to restore defaults.
+Go to Esc → Game → Teleport → 全队回传 → 改键. Click an action and press a new key. Changes apply and save immediately. Click the same row to cancel or use the bottom button to disable the selected shortcut. Page 2 lets you reset all keys. Use F1–F10, digits, numpad digits or letters except WASD.
+
+Alternatively, close the game and run **Keybinds.exe** beside Install.exe in the Workshop folder. Choose keys, click Save and restart. NUM means numpad (enable Num Lock). OFF disables a shortcut without disabling mouse controls. Click Reset then Save to restore defaults.
 
 The editor rejects duplicates and excludes WASD, Space, Esc, F11 and F12. A key already registered by another UE4SS mod is skipped and shown as “—”. Other games, overlays and custom controls can still conflict. Try unused numpad keys first. Workshop updates preserve `%LOCALAPPDATA%\TeamReturn-Keys.ini`. Manual users can create this text file with one setting per line. Omitted entries use defaults.
 
@@ -88,7 +90,7 @@ TeamReturn uses the game's rescue system and attempts to restore each player's s
 | Message or symptom | What to do |
 | --- | --- |
 | 仅房主可用 (host only) | Ask the lobby host to install and operate the mod |
-| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.8.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
+| Keys do nothing | Check for a nested `Win64` folder, verify `mods.txt` and look for `[TeamReturn] 3.9.0 ready` in `ue4ss\UE4SS.log`. Some keyboards require Fn |
 
 ## Source and credits
 

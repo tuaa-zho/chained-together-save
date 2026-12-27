@@ -4,7 +4,7 @@
 
 房主按 **F5** 记录房主当前位置，掉落时按 **F6** 回到最近一次存点。也可以打开游戏的「传送」页，按高度从最近五个存点里选一个。仅房主需要安装，支持单人和 2–4 人房间。
 
-**v3.8.0** · Windows x64 · 目标游戏版本 **1.12.15** · 内含 UE4SS **4.0.0**
+**v3.9.0** · Windows x64 · 目标游戏版本 **1.12.15** · 内含 UE4SS **4.0.0**
 
 [下载 ZIP（GitHub）](https://github.com/tuaa-zho/chained-together-save/archive/refs/heads/main.zip) · [下载 ZIP（Gitee）](https://gitee.com/tuaa/chained-together-save/repository/archive/master.zip)
 
@@ -46,7 +46,9 @@ ChainedTogether\Binaries\Win64\
 
 ## 自定义快捷键
 
-退出游戏，在工坊目录中双击与 Install.exe 同级的 **Keybinds.exe**。选择按键，点击「保存」，再启动游戏。可调整全部 9 项。NUM 表示数字小键盘（打开 Num Lock），OFF 关闭该快捷键，鼠标仍可操作。恢复默认后也需保存。
+游戏内按 Esc → 游戏 → 传送 → 全队回传 → 改键。点击要修改的操作，再按新键，立即生效并自动保存。再点同一行取消选择，也可禁用所选按键。第二页可恢复全部默认键。支持 F1–F10、数字、小键盘数字和除 WASD 外的字母。
+
+也可在退出游戏后，在工坊目录中双击与 Install.exe 同级的 **Keybinds.exe**。选择按键，点击「保存」，再启动游戏。可调整全部 9 项。NUM 表示数字小键盘（打开 Num Lock），OFF 关闭该快捷键，鼠标仍可操作。恢复默认后也需保存。
 
 工具会拦截重复按键，避开 WASD、空格、Esc、F11 和 F12。脚本会跳过已被其他 UE4SS 模组注册的同名单键，显示为「—」。无法检测游戏自定义键或其他软件的全部快捷键，建议优先用空闲的小键盘键。配置保存在 `%LOCALAPPDATA%\TeamReturn-Keys.ini`，不会随工坊更新覆盖。手动版也可用记事本创建此文件，每行一项，未填写的沿用默认值。
 
@@ -88,7 +90,7 @@ Cursor=F3
 | 提示或现象 | 处理方法 |
 | --- | --- |
 | 仅房主可用 | 让创建房间的人安装并操作 |
-| 按键无反应 | 确认没有多套一层 `Win64`，检查 `mods.txt` 和 `ue4ss\UE4SS.log` 中的 `[TeamReturn] 3.8.0 ready`。笔记本可能要配合 Fn |
+| 按键无反应 | 确认没有多套一层 `Win64`，检查 `mods.txt` 和 `ue4ss\UE4SS.log` 中的 `[TeamReturn] 3.9.0 ready`。笔记本可能要配合 Fn |
 
 ## 源码与致谢
 
