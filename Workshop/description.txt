@@ -4,6 +4,9 @@
 
 无需等待官方检查点，随时保存当前位置，即使正在掉落也可以立即传送回来。仅房主需要安装，其他玩家无需安装。
 
+[b]这个 MOD 帮到你了吗？[/b] 欢迎点击本页预览图下方最左侧的 👍 支持更新，拇指变绿就表示已点赞。谢谢！
+[img]https://raw.githubusercontent.com/tuaa-zho/chained-together-save/main/Workshop/rate-up.png[/img]
+
 [h1]功能介绍[/h1]
 
 [list]
@@ -15,6 +18,14 @@
 [*]显示存档高度及对应快捷键。
 [*]集成游戏设置菜单，支持鼠标点击操作。
 [*]支持单人及 2–4 人联机。
+[/list]
+
+[h1]注意事项[/h1]
+
+[list]
+[*]存档仅限当前游戏会话，退出前请使用游戏原生保存功能。
+[*]建议在平台中央存档，避免角色碰撞或平台移动导致掉落。
+[*]适配游戏版本 1.12.15，Windows x64。
 [/list]
 
 [h1]删除存点[/h1]
@@ -65,15 +76,6 @@ workshop\content\2567870\<ITEM_ID>
 
 仅取消订阅可以停用 Mod，卸载程序可移除加载入口，共用 UE4SS 将保留。
 
-[h1]注意事项[/h1]
-
-[list]
-[*]存档仅限当前游戏会话，退出前请使用游戏原生保存功能。
-[*]建议在平台中央存档，避免角色碰撞或平台移动导致掉落。
-[*]适配游戏版本 1.12.15，Windows x64。
-[*]如果这个 MOD 对你有帮助，欢迎点个赞 👍 并收藏 ⭐，你的支持是我持续更新的最大动力！
-[/list]
-
 [hr][/hr]
 
 [h1]Save Anywhere & Teleport Your Entire Team[/h1]
@@ -81,6 +83,9 @@ workshop\content\2567870\<ITEM_ID>
 Create checkpoints anywhere without relying on official checkpoints. Instantly teleport your entire team back, even while falling.
 
 [b]Only the host needs to install this mod.[/b]
+
+[b]Enjoying the mod?[/b] Click the leftmost 👍 under the preview at the top of this page. Green means your vote is in. Thanks for your support!
+[img]https://raw.githubusercontent.com/tuaa-zho/chained-together-save/main/Workshop/rate-up.png[/img]
 
 [h1]Features[/h1]
 
@@ -93,6 +98,14 @@ Create checkpoints anywhere without relying on official checkpoints. Instantly t
 [*]Checkpoint height display.
 [*]Integrated settings menu with mouse controls.
 [*]Supports solo and 2–4 player multiplayer.
+[/list]
+
+[h1]Important Notes[/h1]
+
+[list]
+[*]Checkpoints are session-only. Use the game's native save before quitting.
+[*]Save near the center of platforms to reduce collision and falling risks.
+[*]Compatible with Chained Together 1.12.15, Windows x64.
 [/list]
 
 [h1]Delete a checkpoint[/h1]
@@ -140,15 +153,6 @@ Close the game and open the Workshop directory above.
 [h1]Double-click Uninstall.exe, then unsubscribe![/h1]
 
 Unsubscribing alone disables the mod. The uninstaller removes the loader while preserving shared UE4SS files.
-
-[h1]Important Notes[/h1]
-
-[list]
-[*]Checkpoints are session-only. Use the game's native save before quitting.
-[*]Save near the center of platforms to reduce collision and falling risks.
-[*]Compatible with Chained Together 1.12.15, Windows x64.
-[*]If you find this mod helpful, please consider giving it a thumbs up 👍 and adding it to your favorites ⭐. Your support keeps me motivated to improve and update it!
-[/list]
 
 [hr][/hr]
 
