@@ -116,7 +116,7 @@ mount(a,StaticConstructObject())
 assert(not keys.F4 and rows[6].enabled)
 for i=0,5 do assert(rows[i] and keys["F"..(5+i)]) end
 syncPage()
-assert(menuActive and page.vis==4 and #page.children==88)
+assert(menuActive and page.vis==4 and #page.children==132)
 local function press(i)
  local btn=rows[i].btn
  btn.hover=true btn.down=true scanButtons() scanButtons()
@@ -128,9 +128,19 @@ local bottom=0
 for _,i in ipairs({0,1,2,3,4,5,8,9,10}) do
  local box=rows[i].bg.slot
  assert(box.pos.X==84 and box.size.X+box.pos.X==512 and box.pos.Y>bottom)
+ assert(box.size.Y==48 and (bottom==0 or box.pos.Y-bottom==8))
+ local edge=rows[i].edges
+ assert(#edge==8 and edge[1].slot.size.Y==1 and edge[3].slot.size.X==1)
+ assert(edge[1].color.R==.515 and edge[1].color.G==.515 and edge[1].color.B==.515)
  bottom=box.pos.Y+box.size.Y
 end
-assert(bottom<feedback.slot.pos.Y and not rows[10].enabled)
+assert(rows[9].bg.slot.pos.Y+48<feedback.slot.pos.Y and not rows[10].enabled)
+press(6) timers[210]()
+assert(rows[10].enabled and bottom<feedback.slot.pos.Y and feedback.slot.pos.Y+32<page.slot.size.Y)
+press(6) timers[210]() press(7) timers[210]()
+assert(feedback.slot.pos.Y==rows[5].bg.slot.pos.Y+62)
+press(7) timers[210]()
+print("Thin muted outline, row spacing and mode-specific footer bounds OK")
 press(8) assert(expanded) timers[210]() press(8) assert(not expanded) timers[210]()
 press(9) assert(zoom==3) timers[210]()
 print("Single page bounds, center alignment, HUD controls and no cursor binding OK")

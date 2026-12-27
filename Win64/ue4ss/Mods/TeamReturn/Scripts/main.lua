@@ -1,4 +1,4 @@
--- TeamReturn 3.11.0 for Chained Together 1.12.15 / UE4SS 4
+-- TeamReturn 3.11.1 for Chained Together 1.12.15 / UE4SS 4
 -- Host-side, in-memory only. Use the game's rescue transaction, not per-pawn movement.
 local H=require("UEHelpers")
 local history,session,busy,serial={},nil,false,0
@@ -520,7 +520,11 @@ local down,locked,menuActive=nil,false,false
 local lastRow=10
 local function header(i) return i==6 or i==7 end
 local idle={R=0,G=0,B=0,A=.68}
-local white={R=1,G=1,B=1,A=1}
+-- Hell selector: approximately #BEBEBE in sRGB. UMG accepts linear color.
+local outline={R=.515,G=.515,B=.515,A=1}
+local rowTop,rowHeight,rowGap=82,48,8
+local pitch=rowHeight+rowGap
+local footerSlot,footerY
 local clear={R=0,G=0,B=0,A=0}
 local footerText
 local function mount(a,c)
@@ -537,17 +541,17 @@ local function mount(a,c)
   s:SetPosition({X=x,Y=y})
   s:SetSize({X=w,Y=h})
   o:SetVisibility(3)
-  return o
+  return o,s
  end
  local function label(x,y,t,z,width)
-  local o=put(make(a:GetClass()),x,y,width and width/(z*1.46) or 720,80)
+  local o,slot=put(make(a:GetClass()),x,y,width and width/(z*1.46) or 720,80)
   if width then o:SetJustification(1) end
   o:SetRenderTransformPivot({X=0,Y=0})
   if t:match("^F%d+$") then pcall(function() o:SetFont(a.Font) end) else z=z*1.46 end
   o:SetRenderScale({X=z,Y=z})
   o:SetText(FText(t))
   o:SetShadowOffset({X=1,Y=1})
-  return o
+  return o,slot
  end
  editing,capture,hint=nil,nil,nil
  deleting,removal=nil,nil
@@ -563,7 +567,7 @@ local function mount(a,c)
  for i=0,lastRow do
   -- Keep the right edge fixed and leave two more characters on the left.
   local index=i<6 and i or i-2
-  local x,y,w,h=84,78+index*46,428,40
+  local x,y,w,h=84,rowTop+index*pitch,428,rowHeight
   if header(i) then x,y,w,h=(i==6 and 256 or 390),9,122,57 end
   local r={bg=block(x,y,w,h,idle)}
   local ok,btn=pcall(function()
@@ -573,23 +577,26 @@ local function mount(a,c)
    return o
   end)
   if ok then r.btn=btn else r.bg:SetVisibility(0) end
-  -- Draw a hit-test-invisible white stroke without changing the card fill.
-  r.edges={block(x,y,w,2,white),block(x,y+h-2,w,2,white),
-           block(x,y+2,2,h-4,white),block(x+w-2,y+2,2,h-4,white)}
+  -- Inset the stroke ends and join them diagonally for a soft corner.
+  r.edges={block(x+2,y,w-4,1,outline),block(x+2,y+h-1,w-4,1,outline),
+           block(x,y+2,1,h-4,outline),block(x+w-1,y+2,1,h-4,outline),
+           block(x+1,y+1,1,1,outline),block(x+w-2,y+1,1,1,outline),
+           block(x+1,y+h-2,1,1,outline),block(x+w-2,y+h-2,1,1,outline)}
   for _,edge in ipairs(r.edges) do edge:SetVisibility(1) end
   if header(i) then
    r.txt=label(x,y+14,i==6 and "改键" or "删除",.56,w)
    r.enabled=true
   else
-   r.key=label(x+16,y+4,"F1",.5)
+   r.key=label(x+16,y+9,"F1",.5)
    r.key:SetText(FText(labels[i] or ""))
-   r.txt=label(x+116,y+5,"",.48)
+   r.txt=label(x+116,y+10,"",.48)
   end
   rows[i]=r
  end
- feedback=label(84,497,"",.46)
+ footerY=nil
+ feedback,footerSlot=label(84,0,"",.46)
  local sl=c:AddChildToCanvas(root)
- sl:SetSize({X=530,Y=553})
+ sl:SetSize({X=530,Y=rowTop+9*pitch+42})
  sl:SetAnchors({Minimum={X=1,Y=0},Maximum={X=1,Y=0}})
  sl:SetAlignment({X=1,Y=0})
  sl:SetPosition({X=-104,Y=206})
@@ -607,6 +614,12 @@ local function shade(r,hot,held)
  end
 end
 local function paint()
+ local count=editing and 9 or deleting and 6 or 8
+ local y=rowTop+count*pitch+6
+ if y~=footerY then
+  footerSlot:SetPosition({X=84,Y=y})
+  footerY=y
+ end
  for i=6,7 do
   local toggle=rows[i]
   local text=i==6 and (editing and "返回" or "改键") or (deleting and "返回" or "删除")
@@ -902,4 +915,4 @@ for _,b in ipairs(bindings) do
         end
     end
 end
-log("3.11.0 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")
+log("3.11.1 ready: "..labels[0].." save, "..table.concat(labels,",",1,5).." newest to oldest")

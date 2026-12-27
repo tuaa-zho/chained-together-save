@@ -20,7 +20,7 @@
 [h1]删除存点[/h1]
 房主打开 Esc → 游戏 → 传送 → 全队回传，点击「删除」，选中要移除的存点，再点上方「确认删除」。点「返回」退出删除模式。未确认时可直接返回取消。删除期间暂停快捷键，删除后其余存点按时间前移，空行不可传送。例如删除最新存点后，默认 F6 会回到原来的第二个存点。仅影响本局的 Mod 存点，不改动游戏原生存档。
 
-[h1]单页快捷键 · v3.11.0[/h1]
+[h1]单页快捷键 · v3.11.1[/h1]
 游戏内按 Esc → 游戏 → 传送 → 全队回传 → 改键。点击要修改的操作，再按新键，立即生效并自动保存。再点同一行取消选择，也可禁用所选按键。8 项操作在同一页，未选中按键时点底部按钮可恢复默认。支持 F1–F10、数字、小键盘数字和除 WASD 外的字母。
 也可退出游戏，打开下方安装目录中的 [b]Keybinds.exe[/b]，选择按键并保存，再启动游戏。NUM 表示数字小键盘，OFF 可关闭单项快捷键。重复键无法保存。已安装工坊加载器的玩家无需重新安装。
 
@@ -98,7 +98,7 @@ Create checkpoints anywhere without relying on official checkpoints. Instantly t
 [h1]Delete a checkpoint[/h1]
 As host, go to Esc → Game → Teleport → 全队回传. Click 删除 (Delete), select a checkpoint and click 确认删除 (Confirm) at the top. Click 返回 (Back) to leave or cancel before confirming. Shortcuts pause during deletion. The remaining marks move up in order and empty rows cannot teleport. If you delete the newest mark, F6 now recalls the previous one by default. Only this session’s mod checkpoints are affected. Native game saves stay intact.
 
-[h1]Single-page key bindings · v3.11.0[/h1]
+[h1]Single-page key bindings · v3.11.1[/h1]
 Go to Esc → Game → Teleport → 全队回传 → 改键. Click an action and press a new key. Changes apply and save immediately. Click the same row to cancel or use the bottom button to disable the selected shortcut. All eight actions fit on one page. With no key selected, use the bottom button to reset defaults. Use F1–F10, digits, numpad digits or letters except WASD.
 Alternatively, close the game, run [b]Keybinds.exe[/b] next to Install.exe, choose keys, save and restart the game. NUM means numpad. OFF disables a shortcut. Duplicate keys cannot be saved. Existing Workshop loader users do not need to reinstall.
 

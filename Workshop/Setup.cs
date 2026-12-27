@@ -13,7 +13,7 @@ class Setup {
     const string Mod = @"ue4ss\Mods\TeamReturn";
     const string Script = Mod + @"\Scripts\main.lua";
     const string Config = @"ue4ss\Mods\mods.txt";
-    const string Title = "TeamReturn 3.11.0";
+    const string Title = "TeamReturn 3.11.1";
     static string here = AppDomain.CurrentDomain.BaseDirectory;
     static string source = Path.Combine(here, "Win64");
     static string root;
